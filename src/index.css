@@ -364,6 +364,44 @@ body.loaded .reveal-up{opacity:1;transform:none}
 .xp-cert-foot{color:var(--mut);font-size:10.5px}
 
 .xp-dialog{width:min(980px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border:1px solid var(--line2);border-radius:22px;background:var(--surface);color:var(--text);overflow:auto}
+/* Popups sit in the browser's top layer, above the custom cursor: use the normal pointer there. */
+body:has(dialog[open]) .cursor{display:none}
+body.has-cursor dialog{cursor:auto}
+body.has-cursor dialog a,body.has-cursor dialog button{cursor:pointer}
+
+/* Résumé popup (ResumeDialog.tsx) */
+body:has(.resume-dialog[open]){overflow:hidden}
+.resume-dialog{width:min(880px,calc(100vw - 32px));height:calc(100dvh - 56px);max-width:none;max-height:none;padding:0;border:1px solid var(--line2);border-radius:22px;background:var(--surface);color:var(--text);overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6)}
+.resume-dialog[open]{display:flex;flex-direction:column;animation:xp-pop .3s var(--eo)}
+.resume-dialog::backdrop{background:rgba(5,5,6,.72);backdrop-filter:blur(8px)}
+.resume-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px 14px 24px;border-bottom:1px solid var(--line2)}
+.resume-title h2{margin:0;font-size:19px;font-weight:650;letter-spacing:-.02em}
+.resume-title em{font-family:var(--serif);font-weight:400;color:var(--mut)}
+.resume-title p{margin:3px 0 0;color:var(--mut);font-size:10.5px}
+.resume-actions{display:flex;align-items:center;gap:8px}
+.resume-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font-size:12px;white-space:nowrap;transition:border-color .3s,box-shadow .3s}
+.resume-download{background:var(--lime);color:var(--ink);font-weight:500;padding:0 18px}
+.resume-download:hover{box-shadow:0 0 0 5px rgba(212,255,58,.15)}
+.resume-tab{border:1px solid var(--line2)}
+.resume-tab:hover{border-color:var(--text)}
+.resume-x{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--text);display:grid;place-items:center;transition:border-color .3s}
+.resume-x:hover{border-color:var(--text)}
+.resume-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px;background:#1a1a1d}
+.resume-pages{display:flex;flex-direction:column;gap:18px}
+.resume-page{display:block;width:100%;height:auto;border-radius:6px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.resume-note{margin:16px 0;text-align:center;color:var(--mut);font-size:11px}
+@media(max-width:640px){
+  .resume-dialog{width:100vw;height:100dvh;border:0;border-radius:0}
+  .resume-top{flex-wrap:wrap;padding:14px 16px;gap:12px}
+  .resume-title{flex:1}
+  .resume-actions{display:contents}
+  .resume-x{order:1}
+  .resume-download{order:2;flex-basis:100%;justify-content:center;min-height:48px}
+  .resume-tab{display:none}
+  .resume-body{padding:12px}
+  .resume-pages{gap:12px}
+  .resume-page{border-radius:4px}
+}
 .xp-dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(6px)}
 .xp-dialog[open]{animation:xp-pop .3s var(--eo)}
 @keyframes xp-pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { profile } from "@/data/profile";
-import { resumeLink } from "@/lib/resume";
-import { DownloadIcon, SocialLinks } from "./SocialIcons";
+import { openResume } from "@/lib/resume";
+import { EyeIcon, SocialLinks } from "./SocialIcons";
 import { SectionLabel, SplitText } from "./Section";
 
 export function Contact() {
@@ -40,9 +40,9 @@ export function Contact() {
         <button className="btn-ghost mono magnetic" type="button" onClick={copy}>
           Copy email
         </button>
-        <a className="btn-ghost btn-resume mono magnetic" {...resumeLink}>
-          Résumé <DownloadIcon />
-        </a>
+        <button type="button" className="btn-ghost btn-resume mono magnetic" onClick={openResume} aria-haspopup="dialog">
+          <EyeIcon /> Résumé
+        </button>
         <SocialLinks className="socials socials-contact" size={20} />
       </div>
       <p className="paid" data-reveal>
