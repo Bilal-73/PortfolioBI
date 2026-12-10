@@ -9,6 +9,7 @@ import { Ask } from "@/components/Ask";
 import { Skills } from "@/components/Skills";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
+import { SideRail } from "@/components/SocialIcons";
 import { Grain, Loader, ScrollProgress } from "@/components/Chrome";
 import { useReveal } from "@/hooks/useReveal";
 
@@ -29,6 +30,7 @@ const Index = () => {
       <ScrollProgress />
       <Grain />
       <Navbar home />
+      <SideRail />
       <main>
         <Hero />
         <Marquee />
