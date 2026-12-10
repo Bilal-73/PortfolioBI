@@ -8,13 +8,41 @@ import { SectionLabel } from "./Section";
 
 /**
  * Selected work. Above 980px the section pins and the cards slide sideways as you
- * scroll down; below that they stack. Cards with a case study link to /work/:id.
+ * scroll down; below that they stack. Clicking a card turns it over to show a
+ * one-liner and big buttons (case study, code), which are easier to hit than small links.
  */
+/** "text [highlighted] text" → the bracketed part in the card colour. */
+function Highlight({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\[[^\]]*\])/).map((part, i) =>
+        part.startsWith("[") ? <em key={i}>{part.slice(1, -1)}</em> : <span key={i}>{part}</span>,
+      )}
+    </>
+  );
+}
+
 export function Projects() {
   const wrap = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState(1);
+  /** The card that is turned over to show its one-liner and buttons (one at a time). */
+  const [open, setOpen] = useState<string | null>(null);
+  const fronts = useRef<Record<string, HTMLButtonElement | null>>({});
+  const firsts = useRef<Record<string, HTMLElement | null>>({});
+
+  const close = (id: string) => {
+    setOpen(null);
+    fronts.current[id]?.focus({ preventScroll: true });
+  };
+
+  // Move focus onto the back face once it is visible, so keyboard users land on the buttons.
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => firsts.current[open]?.focus({ preventScroll: true }), 60);
+    return () => clearTimeout(t);
+  }, [open]);
 
   useEffect(() => {
     const hs = wrap.current,
@@ -71,33 +99,90 @@ export function Projects() {
             </i>
           </div>
           <div className="track" ref={track}>
-            {projects.map((p, i) => (
-              <article className="card" key={p.id} style={{ ["--hue" as string]: p.hue }} data-cursor="View">
-                <div className="card-top mono">
-                  <span>{pad2(i + 1)}</span>
-                  <span>{p.area}</span>
-                </div>
-                <ProjectViz kind={p.viz} label={p.vizLabel} />
-                <h3 className="card-title">{p.title}</h3>
-                <p className="card-desc">{p.description}</p>
-                <ul className="tags">
-                  {p.technologies.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-                <div className="card-foot mono">
-                  <span>{p.note}</span>
-                  <nav>
-                    {p.caseStudy && <Link to={`/work/${p.id}`}>Case study →</Link>}
-                    {p.links.map((l) => (
-                      <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">
-                        {l.label} ↗
-                      </a>
+            {projects.map((p, i) => {
+              const isOpen = open === p.id;
+              return (
+                <article
+                  className={`card card-flip${isOpen ? " is-open" : ""}`}
+                  key={p.id}
+                  style={{ ["--hue" as string]: p.hue }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape" && isOpen) close(p.id);
+                  }}
+                >
+                  <div className="card-top mono">
+                    <span>{pad2(i + 1)}</span>
+                    <span>{p.area}</span>
+                  </div>
+                  <ProjectViz kind={p.viz} label={p.vizLabel} />
+                  <h3 className="card-title">{p.title}</h3>
+                  <p className="card-desc">{p.description}</p>
+                  <ul className="tags">
+                    {p.technologies.map((t) => (
+                      <li key={t}>{t}</li>
                     ))}
-                  </nav>
-                </div>
-              </article>
-            ))}
+                  </ul>
+                  <div className="card-foot mono">
+                    <span>{p.note}</span>
+                    <span className="card-hint" aria-hidden>
+                      Tap for links +
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="card-front-btn"
+                    ref={(el) => (fronts.current[p.id] = el)}
+                    aria-expanded={isOpen}
+                    aria-controls={`card-back-${p.id}`}
+                    data-cursor="Open"
+                    onClick={() => setOpen(p.id)}
+                  >
+                    <span className="sr-only">Show links for {p.title}</span>
+                  </button>
+                  <div className="card-back" id={`card-back-${p.id}`} role="group" aria-label={`${p.title} links`}>
+                    <div className="card-top mono">
+                      <span>{pad2(i + 1)}</span>
+                      <span>{p.area}</span>
+                    </div>
+                    <p className="card-oneliner">
+                      <Highlight text={p.oneLiner} />
+                    </p>
+                    <div className="card-btns">
+                      {p.caseStudy && (
+                        <Link
+                          className="card-btn is-primary"
+                          to={`/work/${p.id}`}
+                          ref={(el) => (firsts.current[p.id] = el)}
+                          data-cursor="Read"
+                        >
+                          <span>Read the case study</span>
+                          <span aria-hidden>→</span>
+                        </Link>
+                      )}
+                      {p.links.map((l, j) => (
+                        <a
+                          key={l.url}
+                          className={`card-btn${!p.caseStudy && j === 0 ? " is-primary" : ""}`}
+                          href={l.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          ref={!p.caseStudy && j === 0 ? (el) => (firsts.current[p.id] = el) : undefined}
+                          data-cursor="Open"
+                        >
+                          <span>
+                            {l.label} <small className="mono">· GitHub</small>
+                          </span>
+                          <span aria-hidden>↗</span>
+                        </a>
+                      ))}
+                    </div>
+                    <button type="button" className="card-back-btn mono" onClick={() => close(p.id)}>
+                      ← Back
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
             <article className="card card-end">
               <p className="mono muted" style={{ margin: 0 }}>
                 That's the highlights.

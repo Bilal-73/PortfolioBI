@@ -210,6 +210,26 @@ body.loaded .reveal-up{opacity:1;transform:none}
 .card-foot{display:flex;justify-content:space-between;gap:12px;margin-top:20px;padding-top:16px;border-top:1px dashed var(--line2);color:var(--mut);font-size:10.5px}
 .card-foot nav{display:flex;gap:14px;flex-wrap:wrap}
 .card-foot a{color:var(--text);transition:color .2s}.card-foot a:hover{color:var(--c)}
+/* Flip in place: the whole card is a button; the back face holds a one-liner and big buttons. */
+.card-front-btn{position:absolute;inset:0;z-index:1;width:100%;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer}
+.card-front-btn:focus-visible{outline:2px solid var(--c);outline-offset:-2px}
+.card-hint{padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);white-space:nowrap;transition:background .3s,color .3s}
+.card-flip:hover .card-hint{background:var(--c);color:var(--ink)}
+.card-back{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;padding:24px;background:#131315;border-radius:inherit;
+  opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .35s,transform .5s var(--eo),visibility 0s linear .35s}
+.card-flip.is-open{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.card-flip.is-open .card-back{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .5s var(--eo),visibility 0s}
+.card-oneliner{flex:1;margin:22px 0 20px;font-size:clamp(20px,1.8vw,24px);line-height:1.35;letter-spacing:-.015em;color:var(--text)}
+.card-oneliner em{font-family:var(--serif);font-size:1.12em;color:var(--c)}
+.card-btns{display:flex;flex-direction:column;gap:10px}
+.card-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:14px 20px;border-radius:16px;border:1px solid var(--line2);color:var(--text);font-weight:600;font-size:16px;transition:transform .3s var(--eo),border-color .3s}
+.card-btn:hover{transform:translateX(4px);border-color:var(--text)}
+.card-btn small{font-size:10.5px;color:var(--mut);font-weight:400}
+.card-btn.is-primary{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.card-btn.is-primary small{color:rgba(13,16,0,.6)}
+.card-btn:focus-visible,.card-back-btn:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.card-back-btn{align-self:flex-start;margin-top:14px;padding:10px 0;border:0;background:none;color:var(--mut);cursor:pointer;font-size:10.5px}
+.card-back-btn:hover{color:var(--text)}
 .card-end{justify-content:center;align-items:flex-start;gap:16px;background:transparent;border-style:dashed}
 .card-end .card-title{font-size:clamp(40px,4vw,60px);margin:0}
 .btn-pill{display:inline-flex;padding:16px 26px;border-radius:999px;background:var(--lime);color:var(--ink);font-weight:600}
