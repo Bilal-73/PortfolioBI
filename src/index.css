@@ -124,6 +124,24 @@ body.c-text .clabel{opacity:1}body.c-text .cdot{opacity:0}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,255,138,.6)}70%{box-shadow:0 0 0 9px rgba(61,255,138,0)}}
 @media(max-width:980px){.nav-links{display:none}}
 @media(max-width:560px){.nav-status{padding:9px 11px;font-size:11px}}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-resume{display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--mono);text-transform:uppercase;padding:10px 14px;border-radius:999px;border:1px solid var(--lime);background:var(--lime);color:var(--ink);transition:box-shadow .3s}
+.nav-resume:hover{box-shadow:0 0 0 5px rgba(212,255,58,.15)}
+@media(max-width:560px){.nav-right{gap:8px}.nav-resume{padding:9px 11px;font-size:11px;gap:6px}}
+
+/* Social icons (SocialIcons.tsx) */
+.socials{display:flex;align-items:center;gap:10px;list-style:none;margin:0;padding:0}
+.socials a{display:grid;place-items:center;border-radius:50%;color:var(--text);transition:color .25s,border-color .25s,background .25s}
+.socials-hero a,.socials-contact a{border:1px solid var(--line2)}
+.socials-hero a{width:46px;height:46px}
+.socials-contact a{width:52px;height:52px}
+.socials-hero a:hover,.socials-contact a:hover{border-color:var(--lime);color:var(--lime);background:rgba(212,255,58,.06)}
+.socials-footer{gap:2px}.socials-footer a{width:40px;height:40px;color:var(--mut)}
+.side-rail{position:fixed;left:10px;top:50%;z-index:50;display:flex;flex-direction:column;align-items:center;gap:12px;transform:translateY(-50%);opacity:0;transition:opacity .6s .4s}
+body.loaded .side-rail{opacity:1}
+.rail-line{width:1px;height:48px;background:var(--line2)}
+.socials-rail{flex-direction:column;gap:4px}.socials-rail a{width:36px;height:36px;color:var(--mut)}.socials-rail a:hover{color:var(--lime)}
+@media(max-width:1199px){.side-rail{display:none}}
 
 
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px var(--pad) 40px;overflow:hidden;isolation:isolate}
@@ -147,6 +165,8 @@ body.loaded .hero .hero-serif{opacity:1;transform:none}
 @keyframes blink{50%{opacity:0}}
 .hero-cta{display:inline-flex;align-items:center;gap:14px;padding:18px 22px 18px 26px;border-radius:999px;background:var(--lime);color:var(--ink);font-weight:600;font-size:16px}
 .hero-cta svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.8s var(--eio) infinite}
+.hero-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+@media(max-width:1400px) and (min-width:981px){.hero-actions{flex-direction:column;align-items:flex-start;gap:14px}}
 .hero-cta:hover{box-shadow:0 0 0 6px rgba(212,255,58,.15),0 18px 60px -10px rgba(212,255,58,.5)}
 @keyframes nudge{50%{transform:translateY(4px)}}
 .reveal-up{opacity:0;transform:translateY(24px);transition:opacity 1s var(--eo),transform 1s var(--eo);transition-delay:var(--d,0s)}
@@ -423,6 +443,7 @@ body.loaded .reveal-up{opacity:1;transform:none}
 .btn-big:hover .btn-big-fill{transform:none;border-radius:0}.btn-big:hover .btn-big-text{color:var(--ink)}
 .btn-ghost{padding:16px 20px;border-radius:999px;border:1px solid var(--line2);transition:border-color .3s,color .3s}
 .btn-ghost:hover{border-color:var(--text)}
+.btn-resume{display:inline-flex;align-items:center;gap:8px}
 .paid{position:relative;margin:28px 0 0;color:var(--mut)}
 .free{position:relative;margin-top:clamp(72px,9vw,120px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
 .free-head{max-width:760px}.free-head h3{margin:10px 0 12px;font-size:clamp(28px,3.4vw,48px);line-height:1.02;letter-spacing:-.035em;font-weight:600}
@@ -451,7 +472,7 @@ body.loaded .reveal-up{opacity:1;transform:none}
 .cs-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
 .cs-next{display:block;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}.cs-next b{display:block;font-size:24px;letter-spacing:-.02em;margin-top:6px}.cs-next:hover b{color:var(--lime)}
 
-.footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px var(--pad);border-top:1px solid var(--line);color:var(--mut)}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px var(--pad);border-top:1px solid var(--line);color:var(--mut)}
 .footer a:hover{color:var(--lime)}
 
 /* inner pages (case study, paid projects, 404) */

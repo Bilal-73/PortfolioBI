@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { resumeLink } from "@/lib/resume";
+import { DownloadIcon } from "./SocialIcons";
 
 const links = [
   { id: "about", label: "About" },
@@ -57,10 +59,16 @@ export function Navbar({ home = false, active }: NavbarProps) {
           </a>
         ))}
       </nav>
-      <a href={href("contact")} className="nav-status magnetic">
-        <span className="pulse" />
-        Open to work
-      </a>
+      <div className="nav-right">
+        <a {...resumeLink} className="nav-resume magnetic">
+          <DownloadIcon />
+          Résumé
+        </a>
+        <a href={href("contact")} className="nav-status magnetic">
+          <span className="pulse" />
+          Open to work
+        </a>
+      </div>
     </header>
   );
 }

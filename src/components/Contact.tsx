@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { profile } from "@/data/profile";
+import { resumeLink } from "@/lib/resume";
+import { DownloadIcon, SocialLinks } from "./SocialIcons";
 import { SectionLabel, SplitText } from "./Section";
 
 export function Contact() {
@@ -38,15 +40,10 @@ export function Contact() {
         <button className="btn-ghost mono magnetic" type="button" onClick={copy}>
           Copy email
         </button>
-        <a className="btn-ghost mono magnetic" href={profile.github} target="_blank" rel="noopener noreferrer">
-          GitHub ↗
+        <a className="btn-ghost btn-resume mono magnetic" {...resumeLink}>
+          Résumé <DownloadIcon />
         </a>
-        <a className="btn-ghost mono magnetic" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
-          LinkedIn ↗
-        </a>
-        <a className="btn-ghost mono magnetic" href={encodeURI(profile.resume)} target="_blank" rel="noopener noreferrer">
-          Résumé ↗
-        </a>
+        <SocialLinks className="socials socials-contact" size={20} />
       </div>
       <p className="paid" data-reveal>
         Got a paid project?{" "}

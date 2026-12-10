@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { profile } from "@/data/profile";
 import { HeroCanvas } from "./HeroCanvas";
+import { SocialLinks } from "./SocialIcons";
 import { SplitText } from "./Section";
 
 const roles = profile.heroRoles;
@@ -120,13 +121,14 @@ export function Hero() {
           <span className="role-rot">{role}</span>
           <span className="caret" />
         </div>
-        <div className="reveal-up" style={{ ["--d" as string]: "1.1s" }}>
+        <div className="hero-actions reveal-up" style={{ ["--d" as string]: "1.1s" }}>
           <a href="#work" className="hero-cta magnetic" data-cursor="Go">
             <span>See the work</span>
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="M12 4v16m0 0-6-6m6 6 6-6" />
             </svg>
           </a>
+          <SocialLinks className="socials socials-hero" />
         </div>
       </div>
       <div className="scroll-hint mono" aria-hidden>
