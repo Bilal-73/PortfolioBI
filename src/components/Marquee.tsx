@@ -1,20 +1,62 @@
-const items = ["RAG", "Agents", "Computer vision", "NLP", "LangChain", "FastAPI", "Qdrant", "React"];
+import { Fragment, useEffect, useRef } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
-/** Tilted ink strip of skills that scrolls forever. Decorative, so hidden from screen readers. */
+const rowA = ["RAG", "LangChain", "Qdrant", "Computer vision", "FastAPI", "Azure OpenAI", "Agents"];
+const rowB = ["PyTorch", "YOLO", "Hugging Face", "RAGAS", "React", "Docling", "Redis", "n8n", "Docker"];
+
+/** Two huge tilted text bands; the second is outlined. Both speed up while you scroll. */
 export function Marquee() {
-  const run = items.map((item) => (
-    <span key={item}>
-      {item.toUpperCase()}
-      <b className="mx-5 text-pop-lime">✦</b>
-    </span>
-  ));
+  const a = useRef<HTMLDivElement>(null);
+  const b = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const rows: [HTMLDivElement | null, number, number][] = [
+      [a.current, 1, 0],
+      [b.current, -1, 0],
+    ];
+    let vel = 0,
+      py = scrollY,
+      raf = 0;
+    const loop = () => {
+      const dy = scrollY - py;
+      py = scrollY;
+      vel += (Math.abs(dy) * 0.15 - vel) * 0.1;
+      for (const row of rows) {
+        const el = row[0];
+        if (!el) continue;
+        const w = (el.firstElementChild as HTMLElement)?.offsetWidth || 1;
+        row[2] -= (0.6 + vel) * row[1];
+        if (row[2] < -w) row[2] += w;
+        if (row[2] > 0) row[2] -= w;
+        el.querySelectorAll<HTMLElement>(".mtrack").forEach((t) => (t.style.transform = `translateX(${row[2]}px)`));
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const track = (words: string[], sep: string) =>
+    [0, 1, 2].map((k) => (
+      <div className="mtrack" key={k}>
+        {words.map((w) => (
+          <Fragment key={w}>
+            <span>{w}</span>
+            <b>{sep}</b>
+          </Fragment>
+        ))}
+      </div>
+    ));
 
   return (
-    <div aria-hidden className="-mx-5 -rotate-[1.5deg] overflow-hidden whitespace-nowrap border-y-[2.5px] border-foreground bg-foreground text-background">
-      <div className="inline-block animate-marquee py-3.5 font-display text-xl font-extrabold tracking-[-0.01em] sm:text-[1.65rem]">
-        {run}
-        {run}
+    <section className="marquee-wrap" aria-hidden>
+      <div className="marquee" ref={a}>
+        {track(rowA, "✦")}
       </div>
-    </div>
+      <div className="marquee alt" ref={b}>
+        {track(rowB, "●")}
+      </div>
+    </section>
   );
 }

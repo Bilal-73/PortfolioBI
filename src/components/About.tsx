@@ -1,55 +1,61 @@
+import { useEffect, useRef } from "react";
+import { education } from "@/data/experience";
 import { projects } from "@/data/projects";
-import { education, experiences } from "@/data/experience";
-import { Section } from "./Section";
-import { Reveal } from "./Reveal";
+import { SectionLabel } from "./Section";
 
-const roles = experiences.filter((e) => e.duration !== "Final year").length;
+/** Words wrapped in *asterisks* light up in lime as you scroll. */
+const bio =
+  "AI engineer in Islamabad. Most of my work sits where language models meet real data. At TEO I design *RAG* workflows and *agentic* systems with *LangChain*: retrieval that returns the right passage, and agents that plan and call tools reliably. I led a *neuro-symbolic* visual question answering system that won *Best* *Final* *Year* *Project*, and I like small, well-scoped tools with logs that tell you why the model answered the way it did.";
 
 const stats = [
-  { value: education.gpa, label: "GPA in BS CS (AI)", className: "-rotate-[1.5deg] bg-pop-yellow text-onpop" },
-  { value: String(roles), label: "AI roles & internships", className: "rotate-1" },
-  { value: String(projects.length), label: "projects on GitHub", className: "-rotate-[0.8deg] bg-pop-pink text-onpop" },
-  { value: "1st", label: "Best Final Year Project", className: "rotate-[1.4deg]" },
+  { n: Number(education.gpa), dec: 2, label: "GPA in BS CS (AI)" },
+  { n: 4, label: "AI roles & internships" },
+  { n: projects.length, label: "Projects on GitHub" },
+  { n: 1, suf: "st", label: "Best Final Year Project" },
 ];
 
 export function About() {
-  return (
-    <Section id="about" index="01" title="About" note="the short version">
-      <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-14">
-        <Reveal className="space-y-5 text-lg leading-relaxed text-muted-foreground">
-          <p>
-            <span className="font-bold text-foreground">
-              Most of my work sits where language models meet real data.
-            </span>{" "}
-            At TEO I design RAG workflows and agentic systems with LangChain: retrieval that returns the right passage,
-            and agents that plan and call tools reliably.
-          </p>
-          <p>
-            Before that I spent four months at Systems Limited building NLP pipelines from raw text to LLM integration,
-            running internal workshops, and migrating a bot from Azure Bot Framework to the Azure Agent SDK. At
-            university I led our final-year project, a neuro-symbolic visual question answering system.
-          </p>
-          <p>
-            I like small, well-scoped tools: a FastAPI service with a clear contract, a React front end on top, and logs
-            that tell you why the model answered the way it did.
-          </p>
-        </Reveal>
+  const text = useRef<HTMLParagraphElement>(null);
 
-        <div className="self-start">
-          <div className="grid grid-cols-2 gap-4 sm:gap-5">
-            {stats.map((stat, i) => (
-              <Reveal key={stat.label} delay={i * 0.07}>
-                <div className={`pop-box p-5 ${stat.className}`}>
-                  <p className="font-display text-[2.6rem] font-extrabold leading-none tracking-[-0.03em] sm:text-5xl">
-                    {stat.value}
-                  </p>
-                  <p className="mt-2 text-sm opacity-80">{stat.label}</p>
-                </div>
-              </Reveal>
-            ))}
+  // Light the words up as the paragraph scrolls through the viewport.
+  useEffect(() => {
+    const p = text.current;
+    if (!p) return;
+    const words = [...p.querySelectorAll<HTMLElement>(".w")];
+    const on = () => {
+      const r = p.getBoundingClientRect();
+      const k = Math.min(1, Math.max(0, (innerHeight * 0.8 - r.top) / (r.height + innerHeight * 0.3)));
+      const n = Math.round(k * words.length);
+      words.forEach((w, i) => w.classList.toggle("on", i < n));
+    };
+    on();
+    addEventListener("scroll", on, { passive: true });
+    return () => removeEventListener("scroll", on);
+  }, []);
+
+  return (
+    <section className="about" id="about">
+      <SectionLabel index="01">About</SectionLabel>
+      <p className="about-text" ref={text}>
+        {bio.split(/\s+/).map((w, i) => {
+          const key = w.startsWith("*");
+          return (
+            <span key={i}>
+              <span className={`w${key ? " key" : ""}`}>{w.replace(/\*/g, "")}</span>{" "}
+            </span>
+          );
+        })}
+      </p>
+      <div className="stats">
+        {stats.map((s, i) => (
+          <div className="stat" data-reveal key={s.label} style={{ ["--d" as string]: `${i * 0.08}s` }}>
+            <div className="stat-num" data-count={s.n} data-dec={s.dec ?? 0} data-suf={s.suf ?? ""}>
+              0
+            </div>
+            <div className="stat-label mono">{s.label}</div>
           </div>
-        </div>
+        ))}
       </div>
-    </Section>
+    </section>
   );
 }

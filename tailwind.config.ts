@@ -14,10 +14,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
-        display: ['"Bricolage Grotesque Variable"', '"DM Sans"', 'sans-serif'],
-        hand: ['Caveat', 'cursive'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
+        display: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
+        serif: ['"Instrument Serif"', "Georgia", "serif"],
+        mono: ['"JetBrains Mono"', "monospace"],
       },
       boxShadow: {
         "pop-sm": "3px 3px 0 hsl(var(--foreground))",
@@ -33,6 +33,8 @@ export default {
           yellow: "hsl(var(--pop-yellow))",
           sky: "hsl(var(--pop-sky))",
         },
+        lime: "#d4ff3a",
+        violet: "#9d8cff",
         onpop: "hsl(var(--on-pop))",
         paper: "hsl(var(--paper))",
         border: "hsl(var(--border))",
