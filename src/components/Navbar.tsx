@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { resumeLink } from "@/lib/resume";
-import { DownloadIcon } from "./SocialIcons";
+import { openResume } from "@/lib/resume";
+import { EyeIcon } from "./SocialIcons";
 
 const links = [
   { id: "about", label: "About" },
@@ -60,10 +60,10 @@ export function Navbar({ home = false, active }: NavbarProps) {
         ))}
       </nav>
       <div className="nav-right">
-        <a {...resumeLink} className="nav-resume magnetic">
-          <DownloadIcon />
+        <button type="button" className="nav-resume magnetic" onClick={openResume} aria-haspopup="dialog">
+          <EyeIcon />
           Résumé
-        </a>
+        </button>
         <a href={href("contact")} className="nav-status magnetic">
           <span className="pulse" />
           Open to work

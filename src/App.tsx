@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { CustomCursor } from "@/components/CustomCursor";
+import { ResumeDialog } from "@/components/ResumeDialog";
 import Index from "./pages/Index";
 import CaseStudy from "./pages/CaseStudy";
 import PaidProjects from "./pages/PaidProjects";
@@ -27,6 +28,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <CustomCursor />
+      <ResumeDialog />
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
