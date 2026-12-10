@@ -188,7 +188,7 @@ body.loaded .reveal-up{opacity:1;transform:none}
 .hprog i{flex:1;height:1px;background:var(--line);position:relative}
 .hprog b{position:absolute;inset:0;background:var(--lime);transform-origin:0 50%;transform:scaleX(var(--p,0))}
 .track{display:flex;gap:24px;padding:0 var(--pad);width:max-content;will-change:transform}
-.card{--c:hsl(var(--hue,72) 100% 66%);position:relative;width:min(440px,80vw);flex-shrink:0;display:flex;flex-direction:column;padding:24px;border-radius:22px;background:linear-gradient(rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid var(--line);transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:border-color .4s,transform .5s var(--eo);overflow:hidden}
+.card{--c:hsl(var(--hue,72) 100% 66%);position:relative;width:min(440px,80vw);flex-shrink:0;display:flex;flex-direction:column;padding:24px;border-radius:22px;background:linear-gradient(rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid var(--line);transition:border-color .4s;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--c) 16%,transparent),transparent 60%)}
 .card:hover{border-color:color-mix(in srgb,var(--c) 45%,transparent)}.card:hover::before{opacity:1}
 .card-top{display:flex;justify-content:space-between;gap:12px;color:var(--mut)}.card-top span:first-child{color:var(--c)}

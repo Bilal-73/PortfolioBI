@@ -117,7 +117,6 @@ export function Experience() {
             key={c.name}
             onClick={() => setActive(i)}
             aria-haspopup="dialog"
-            data-cursor="View"
             data-reveal
           >
             <span className="xp-cover">

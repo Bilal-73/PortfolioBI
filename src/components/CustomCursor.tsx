@@ -4,7 +4,7 @@ import { hasFinePointer, prefersReducedMotion } from "@/lib/motion";
 /**
  * A lime dot plus a trailing ring. The ring grows over links and buttons, and fills
  * with a label over any element with `data-cursor="LABEL"`. It also drives the
- * `.magnetic` pull, and the tilt/spotlight on `.card` and `.spot` elements.
+ * `.magnetic` pull, and the spotlight on `.card` and `.spot` elements.
  * Only mounts on precise pointers without reduced motion.
  */
 export function CustomCursor() {
@@ -34,7 +34,7 @@ export function CustomCursor() {
       if (dot.current) dot.current.style.transform = `translate(${mx}px,${my}px)`;
 
       const t = e.target instanceof Element ? e.target : null;
-      // spotlight + tilt
+      // spotlight
       const fx = t?.closest<HTMLElement>(".card:not(.card-end),.spot");
       if (fx) {
         const r = fx.getBoundingClientRect();
@@ -42,10 +42,6 @@ export function CustomCursor() {
           y = (e.clientY - r.top) / r.height;
         fx.style.setProperty("--mx", `${x * 100}%`);
         fx.style.setProperty("--my", `${y * 100}%`);
-        if (fx.classList.contains("card")) {
-          fx.style.setProperty("--rx", `${((0.5 - y) * 6).toFixed(2)}deg`);
-          fx.style.setProperty("--ry", `${((x - 0.5) * 8).toFixed(2)}deg`);
-        }
       }
       // magnetic pull
       const mg = t?.closest<HTMLElement>(".magnetic");
@@ -66,11 +62,6 @@ export function CustomCursor() {
       const t = e.target instanceof Element ? e.target : null;
       const mg = t?.closest<HTMLElement>(".magnetic");
       if (mg && !mg.contains(e.relatedTarget as Node)) mg.style.transform = "";
-      const card = t?.closest<HTMLElement>(".card");
-      if (card && !card.contains(e.relatedTarget as Node)) {
-        card.style.setProperty("--rx", "0deg");
-        card.style.setProperty("--ry", "0deg");
-      }
     };
     const loop = () => {
       rx += (mx - rx) * 0.18;

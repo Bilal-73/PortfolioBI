@@ -134,7 +134,6 @@ export function Projects() {
                     ref={(el) => (fronts.current[p.id] = el)}
                     aria-expanded={isOpen}
                     aria-controls={`card-back-${p.id}`}
-                    data-cursor="Open"
                     onClick={() => setOpen(p.id)}
                   >
                     <span className="sr-only">Show links for {p.title}</span>
