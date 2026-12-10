@@ -86,10 +86,8 @@ export function Experience() {
                     Now · {j.role} at {j.company}
                   </span>
                 )}
-                <span className="xp-when mono">
-                  <span className="xp-dot" aria-hidden />
-                  {j.duration}
-                </span>
+                <span className="xp-dot" aria-hidden />
+                <span className="xp-when mono">{j.duration}</span>
                 <button
                   type="button"
                   className="xp-job-card"
