@@ -1,33 +1,54 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { certifications, education, experiences } from "@/data/experience";
+import { prefersReducedMotion } from "@/lib/motion";
 import { SectionLabel } from "./Section";
 
 const ISSUER_MARK: Record<string, string> = { DataCamp: "/Certifcates/thumbs/datacamp-mark.png" };
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
 /**
- * Jobs on a timeline whose line grows as you scroll, then education (with the
- * final-year project) and certificate cards. A certificate card shows the issuer's
- * logo, peeks the certificate on hover, and opens it large in a popup on click.
+ * Jobs as one line of cards on a timeline, oldest on the left and "Now" on the right.
+ * Clicking a card opens its details in a panel under the row (the current job starts
+ * open). Then education (with the final-year project) and certificate cards. A
+ * certificate card shows the issuer's logo, peeks the certificate on hover, and opens
+ * it large in a popup on click.
  */
 export function Experience() {
-  const list = useRef<HTMLDivElement>(null);
-  const line = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const cards = useRef<(HTMLButtonElement | null)[]>([]);
   const [active, setActive] = useState<number | null>(null);
 
+  // `experiences` is newest first; the timeline reads left to right in time.
+  const jobs = [...experiences].reverse();
+  const now = jobs.length - 1;
+  const [open, setOpen] = useState<number | null>(now);
+  const job = open === null ? null : jobs[open];
+  const go = (i: number) => setOpen((i + jobs.length) % jobs.length);
+  const close = () => {
+    const i = open;
+    setOpen(null);
+    if (i !== null) cards.current[i]?.focus();
+  };
+
+  // The promotion: the promoted role and the earlier role at the same company.
+  const promoted = experiences.find((j) => j.promoted);
+  const before = promoted && experiences.find((j) => j !== promoted && j.company === promoted.company);
+  const firstYear = jobs[0].duration.split(" ").pop();
+
+  // When the row scrolls sideways (narrow screens), keep the open card in view.
+  const rail = useRef<HTMLDivElement>(null);
+  const firstScroll = useRef(true);
   useEffect(() => {
-    const on = () => {
-      const el = list.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
-      line.current?.style.setProperty("--p", String(p));
-    };
-    on();
-    addEventListener("scroll", on, { passive: true });
-    return () => removeEventListener("scroll", on);
-  }, []);
+    const r = rail.current;
+    const card = open === null ? null : cards.current[open]?.parentElement;
+    if (!r || !card || r.scrollWidth <= r.clientWidth) return;
+    const left = card.offsetLeft + card.offsetWidth / 2 - r.clientWidth / 2;
+    const instant = firstScroll.current || prefersReducedMotion();
+    r.scrollTo({ left, behavior: instant ? "auto" : "smooth" });
+    firstScroll.current = false;
+  }, [open]);
 
   useEffect(() => {
     const d = dialog.current;
@@ -43,33 +64,122 @@ export function Experience() {
       <h2 className="big-title" data-reveal>
         Where I've <em>shipped</em>.
       </h2>
-      <div className="timeline" ref={list}>
-        <div className="tline">
-          <i ref={line} />
-        </div>
 
-        {experiences.map((job) => (
-          <div className="tl-item" data-reveal key={`${job.role}-${job.duration}`}>
-            <div className="tl-dot" />
-            <div className="tl-when mono">{job.duration}</div>
-            <div className="tl-body">
-              <h3>
-                {job.role} <span className="at">at</span> {job.company}
-                {job.promoted && <span className="badge" style={{ marginLeft: 12 }}>Promoted</span>}
-              </h3>
-              {job.highlights.length > 0 ? (
-                <ul className="tl-list">
-                  {job.highlights.map((h) => (
-                    <li key={h}>{h}.</li>
-                  ))}
-                </ul>
-              ) : (
-                job.summary && <p>{job.summary}</p>
-              )}
-            </div>
-          </div>
-        ))}
+      <div className="xp-hint mono" data-reveal>
+        <span>Click a card to see the details</span>
+        <span>
+          {jobs.length} roles · {firstYear} – now
+        </span>
       </div>
+      <div className="xp-rail" data-reveal ref={rail}>
+        <div className="xp-jobs" style={{ "--n": jobs.length } as CSSProperties}>
+          <span className="xp-line" aria-hidden />
+          {jobs.map((j, i) => {
+            const sel = i === open;
+            return (
+              <div
+                className={`xp-job${sel ? " is-open" : ""}${i === now ? " is-now" : ""}`}
+                key={`${j.role}-${j.duration}`}
+              >
+                {i === now && (
+                  <span className="xp-now mono">
+                    Now · {j.role} at {j.company}
+                  </span>
+                )}
+                <span className="xp-when mono">
+                  <span className="xp-dot" aria-hidden />
+                  {j.duration}
+                </span>
+                <button
+                  type="button"
+                  className="xp-job-card"
+                  ref={(el) => (cards.current[i] = el)}
+                  aria-expanded={sel}
+                  aria-controls="xp-detail"
+                  onClick={() => setOpen(sel ? null : i)}
+                >
+                  <span className="xp-job-top mono">
+                    <span>{pad(i + 1)}</span>
+                    {j.promoted && <span className="xp-badge">Promoted</span>}
+                  </span>
+                  <span className="xp-job-role">{j.role}</span>
+                  <span className="xp-job-role">
+                    <span className="xp-at">at </span>
+                    {j.company}
+                  </span>
+                  <span className="xp-job-foot mono">
+                    <span>{j.location}</span>
+                    <span className="xp-plus" aria-hidden>
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                        <path d="M2 6h8" />
+                        <path className="v" d="M6 2v8" />
+                      </svg>
+                    </span>
+                  </span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {job && open !== null && (
+        <section id="xp-detail" className="xp-detail" aria-label={`${job.role} at ${job.company}`} key={open}>
+          <button type="button" className="xp-detail-x" aria-label="Close details" onClick={close}>
+            <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+              <path d="M3 3l8 8M11 3l-8 8" />
+            </svg>
+          </button>
+          <div className="xp-detail-main">
+            <p className="mono xp-mut">
+              {pad(open + 1)} / {pad(jobs.length)}
+            </p>
+            <h3>{job.role}</h3>
+            <p className="xp-detail-at">
+              <span className="xp-at">at </span>
+              {job.company}
+            </p>
+            <p className="mono xp-mut">
+              <span className="xp-lime">{job.duration}</span> · {job.location}
+            </p>
+            {promoted && before && job.company === promoted.company && (
+              <div className="xp-ladder">
+                <div className="xp-step">
+                  <b>{before.role}</b>
+                  <span className="mono">{before.duration}</span>
+                </div>
+                <svg className="xp-arrow" role="img" aria-label="promoted to" width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M1 7h19M14 1l6 6-6 6" />
+                </svg>
+                <div className="xp-step is-now">
+                  <b>{promoted.role}</b>
+                  <span className="mono">{promoted.duration}</span>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="xp-detail-what">
+            <p className="mono xp-violet">What I did</p>
+            {job.highlights.length > 0 ? (
+              <ul className="xp-detail-list">
+                {job.highlights.map((h) => (
+                  <li key={h}>{h}.</li>
+                ))}
+              </ul>
+            ) : (
+              job.summary && <p className="xp-detail-sum">{job.summary}</p>
+            )}
+          </div>
+          <div className="xp-detail-nav mono">
+            <button type="button" onClick={() => go(open - 1)}>
+              ← Previous
+            </button>
+            <button type="button" onClick={() => go(open + 1)}>
+              Next →
+            </button>
+          </div>
+        </section>
+      )}
 
       <div className="xp-edu" data-reveal>
         <div className="xp-edu-card">
