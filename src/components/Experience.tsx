@@ -1,11 +1,20 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { certifications, education, experiences } from "@/data/experience";
 import { SectionLabel } from "./Section";
 
-/** Jobs, then education and certificates, on one timeline whose line grows as you scroll. */
+const ISSUER_MARK: Record<string, string> = { DataCamp: "/Certifcates/thumbs/datacamp-mark.png" };
+
+/**
+ * Jobs on a timeline whose line grows as you scroll, then education (with the
+ * final-year project) and certificate cards. A certificate card shows the issuer's
+ * logo, peeks the certificate on hover, and opens it large in a popup on click.
+ */
 export function Experience() {
   const list = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [active, setActive] = useState<number | null>(null);
 
   useEffect(() => {
     const on = () => {
@@ -19,6 +28,14 @@ export function Experience() {
     addEventListener("scroll", on, { passive: true });
     return () => removeEventListener("scroll", on);
   }, []);
+
+  useEffect(() => {
+    const d = dialog.current;
+    if (active !== null && d && !d.open) d.showModal();
+  }, [active]);
+
+  const fyp = education.projectLead;
+  const cert = active === null ? null : certifications[active];
 
   return (
     <section className="experience" id="experience">
@@ -52,38 +69,104 @@ export function Experience() {
             </div>
           </div>
         ))}
+      </div>
 
-        <div className="tl-item" data-reveal>
-          <div className="tl-dot" />
-          <div className="tl-when mono">{education.years}</div>
-          <div className="tl-body">
-            <h3>
-              {education.degree} <span className="at">at</span> {education.institution}
-            </h3>
-            <p>
-              {education.gpa} / 4.0 GPA · {education.achievements.slice(1).join(" · ")} <span className="badge" style={{ marginLeft: 6 }}>★ {education.achievements[0]}</span>
-            </p>
-          </div>
+      <div className="xp-edu" data-reveal>
+        <div className="xp-edu-card">
+          <p className="mono xp-kicker">Education · {education.years}</p>
+          <h3>{education.degree.split(",")[0]}</h3>
+          <p className="mono xp-mut">
+            {education.degree.split(",").slice(1).join(",").trim()} · {education.institution}
+          </p>
+          <p className="xp-gpa">
+            <b>{education.gpa}</b>
+            <span className="mono">/ 4.0 GPA</span>
+          </p>
+          <ul className="xp-edu-list">
+            {education.achievements.slice(1).map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
         </div>
-
-        <div className="tl-item" data-reveal>
-          <div className="tl-dot" />
-          <div className="tl-when mono">Certificates</div>
-          <div className="tl-body">
-            <h3>Courses &amp; certificates</h3>
-            <ul className="tl-list">
-              {certifications.map((c) => (
-                <li key={c.name}>
-                  <a className="link" href={encodeURI(c.file)} target="_blank" rel="noopener noreferrer">
-                    {c.name}
-                  </a>{" "}
-                  ↗
-                </li>
-              ))}
-            </ul>
+        <div className="xp-fyp">
+          <div>
+            <p className="mono">★ {education.achievements[0]}</p>
+            <h4>
+              Led the team behind <em>{fyp.project}</em>.
+            </h4>
+            <p>{fyp.summary}</p>
           </div>
+          <Link to={`/work/${fyp.caseStudyId}`} data-cursor="Read">
+            <span>Read the case study</span>
+            <span aria-hidden>→</span>
+          </Link>
         </div>
       </div>
+
+      <div className="xp-certs-head" data-reveal>
+        <h3>
+          Courses &amp; <em>certificates</em>
+        </h3>
+        <p className="mono">Hover to peek · click to open</p>
+      </div>
+      <div className="xp-certs">
+        {certifications.map((c, i) => (
+          <button
+            type="button"
+            className="xp-cert"
+            key={c.name}
+            onClick={() => setActive(i)}
+            aria-haspopup="dialog"
+            data-cursor="View"
+            data-reveal
+          >
+            <span className="xp-cover">
+              <span className="xp-brand">
+                {ISSUER_MARK[c.issuer] && <img src={ISSUER_MARK[c.issuer]} alt="" width={240} height={303} />}
+                <span>{c.issuer}</span>
+              </span>
+              <img className="xp-peek" src={encodeURI(c.image)} alt="" loading="lazy" width={1400} height={808} />
+            </span>
+            <span className="xp-cert-body">
+              <span className="xp-tag mono">{c.tag}</span>
+              <span className="xp-cert-name">{c.name}</span>
+              <span className="xp-cert-foot mono">
+                {c.date} · {c.hours} hrs
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <dialog
+        ref={dialog}
+        className="xp-dialog"
+        aria-label={cert ? `${cert.name} certificate` : "Certificate"}
+        onClose={() => setActive(null)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) e.currentTarget.close();
+        }}
+      >
+        {cert && (
+          <div className="xp-dialog-inner">
+            <div className="xp-dialog-top">
+              <div>
+                <p className="mono">
+                  {cert.issuer} · {cert.date} · {cert.hours} hrs
+                </p>
+                <h4>{cert.name}</h4>
+              </div>
+              <button type="button" className="xp-x" aria-label="Close" onClick={() => dialog.current?.close()}>
+                ✕
+              </button>
+            </div>
+            <img src={encodeURI(cert.image)} alt={`${cert.name} certificate awarded to Bilal Imran`} width={1400} height={808} />
+            <a className="xp-pdf mono" href={encodeURI(cert.file)} download>
+              Download PDF ↓
+            </a>
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }

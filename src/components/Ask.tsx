@@ -105,7 +105,7 @@ function buildChunks(): Chunk[] {
     {
       t: "Education",
       href: "#experience",
-      x: `${education.degree} at ${education.institution} (${education.years}), ${education.gpa} GPA. ${education.achievements.join(", ")}. Certificates: ${certifications.map((c) => c.name).join(", ")}.`,
+      x: `${education.degree} at ${education.institution} (${education.years}), ${education.gpa} GPA. ${education.achievements.join(", ")}. Led the final-year project team on ${education.projectLead.project}: ${education.projectLead.summary} Certificates: ${certifications.map((c) => c.name).join(", ")}.`,
     },
     ...skillGroups.map((g) => ({ t: `Stack · ${g.label}`, href: "#stack", x: `${g.label}: ${g.items.join(", ")}.` })),
     {

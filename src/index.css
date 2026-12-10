@@ -253,9 +253,65 @@ body.loaded .reveal-up{opacity:1;transform:none}
 .tl-list li{position:relative;padding:14px 0 14px 28px;border-top:1px solid var(--line);color:#c9c8c2;transition:color .3s}
 .tl-list li::before{content:"↳";position:absolute;left:0;top:14px;color:var(--mut);transition:color .3s,transform .4s var(--eo)}
 .tl-list li:hover{color:var(--text)}.tl-list li:hover::before{color:var(--lime);transform:translateX(6px)}
+
+.xp-edu{max-width:1240px;margin-top:clamp(56px,7vw,88px);display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.xp-edu-card{padding:clamp(22px,3vw,32px);border:1px solid var(--line2);border-radius:24px;background:var(--bg2)}
+.xp-kicker{margin:0;color:var(--lime)}
+.xp-edu-card h3{margin:10px 0 6px;font-size:clamp(28px,3.4vw,40px);letter-spacing:-.035em;line-height:1;font-weight:650}
+.xp-mut{margin:0;color:var(--mut)}
+.xp-gpa{display:flex;align-items:baseline;gap:8px;margin:22px 0 18px}
+.xp-gpa b{font-size:56px;letter-spacing:-.05em;line-height:1;color:var(--lime);font-weight:650}.xp-gpa span{color:var(--mut)}
+.xp-edu-list{list-style:none;padding:0;margin:0;display:grid;gap:8px;color:#c9c8c2;font-size:15.5px}
+.xp-edu-list li::before{content:"★ ";color:var(--lime)}
+.xp-fyp{display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:clamp(22px,3vw,32px);border-radius:24px;background:var(--lime);color:var(--ink)}
+.xp-fyp .mono{margin:0;opacity:.7}
+.xp-fyp h4{margin:12px 0 10px;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em;line-height:1.05;font-weight:650}
+.xp-fyp h4 em{font-family:var(--serif);font-weight:400}
+.xp-fyp p:not(.mono){margin:0;font-size:15px;opacity:.8}
+.xp-fyp a{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:14px 18px;border-radius:14px;background:var(--ink);color:var(--lime);font-weight:600;transition:transform .3s var(--eo)}
+.xp-fyp a:hover{transform:translateX(4px)}
+.xp-fyp a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+
+/* Certificates: issuer logo cover; the certificate peeks in on hover; click opens a popup. */
+.xp-certs-head{max-width:1240px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin:clamp(64px,8vw,96px) 0 20px}
+.xp-certs-head h3{margin:0;font-size:clamp(28px,3.4vw,40px);letter-spacing:-.035em;font-weight:650}
+.xp-certs-head h3 em{font-family:var(--serif);font-weight:400;color:var(--violet)}
+.xp-certs-head p{margin:0;color:var(--mut)}
+.xp-certs{max-width:1240px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.xp-cert{display:flex;flex-direction:column;padding:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--bg2);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:border-color .3s}
+.xp-cert:hover{border-color:rgba(255,255,255,.28)}
+.xp-cert:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.xp-cover{position:relative;display:block;aspect-ratio:1400/808;overflow:hidden;background:#05192d}
+.xp-brand{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;color:#fff;font-size:22px;font-weight:600;letter-spacing:-.02em;transition:opacity .3s}
+.xp-brand img{width:auto;height:44%}
+.xp-peek{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;opacity:0;transition:opacity .3s}
+/* Peek only after the pointer rests on the picture for a moment, so sweeping across the row doesn't flicker. */
+.xp-cover:hover .xp-peek,.xp-cert:focus-visible .xp-peek{opacity:1;transition:opacity .45s .35s}
+.xp-cover:hover .xp-brand,.xp-cert:focus-visible .xp-brand{opacity:0;transition:opacity .45s .35s}
+.xp-cert-body{flex:1;display:flex;flex-direction:column;gap:8px;padding:16px}
+.xp-tag{align-self:flex-start;padding:5px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);font-size:10.5px}
+.xp-cert-name{flex:1;font-size:17px;line-height:1.25;letter-spacing:-.01em;font-weight:600}
+.xp-cert-foot{color:var(--mut);font-size:10.5px}
+
+.xp-dialog{width:min(980px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border:1px solid var(--line2);border-radius:22px;background:var(--surface);color:var(--text);overflow:auto}
+.xp-dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(6px)}
+.xp-dialog[open]{animation:xp-pop .3s var(--eo)}
+@keyframes xp-pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.xp-dialog-inner{display:flex;flex-direction:column;gap:16px;padding:clamp(16px,2.5vw,24px)}
+.xp-dialog-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.xp-dialog-top p{margin:0;color:var(--mut)}
+.xp-dialog-top h4{margin:6px 0 0;font-size:clamp(20px,2.4vw,28px);letter-spacing:-.025em;line-height:1.1;font-weight:650}
+.xp-x{flex-shrink:0;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--text);cursor:pointer;font-size:16px}
+.xp-x:hover{border-color:var(--text)}
+.xp-x:focus-visible,.xp-pdf:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.xp-dialog img{display:block;width:100%;height:auto;border-radius:12px}
+.xp-pdf{align-self:flex-start;color:var(--mut);transition:color .2s}.xp-pdf:hover{color:var(--text)}
+
+@media(max-width:980px){.tl-item{grid-template-columns:1fr;gap:10px}.xp-certs{grid-template-columns:1fr 1fr}.xp-edu{grid-template-columns:1fr}}
+@media(max-width:480px){.xp-certs{grid-template-columns:1fr}}
 .badge{display:inline-block;vertical-align:middle;font:11px var(--mono);padding:6px 10px;border-radius:999px;background:var(--lime);color:var(--ink);transform:translateY(-4px);text-transform:uppercase}
 .link{color:var(--text);border-bottom:1px solid var(--lime);transition:color .2s}.link:hover{color:var(--lime)}
-@media(max-width:980px){.tl-item{grid-template-columns:1fr;gap:10px}}
 
 
 .ask{padding:0 var(--pad) clamp(100px,14vw,200px)}
