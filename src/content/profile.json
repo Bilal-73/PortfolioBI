@@ -1,0 +1,19 @@
+{
+  "name": "Bilal Imran",
+  "currentRole": "AI Engineer",
+  "currentCompany": "TEO",
+  "location": "Islamabad, Pakistan",
+  "email": "acc.bilalimran@gmail.com",
+  "github": "https://github.com/Bilal-73",
+  "linkedin": "https://linkedin.com/in/bilalimran73ai",
+  "instagram": "https://instagram.com/bilalimran45",
+  "facebook": "https://www.facebook.com/bilalimran.7273",
+  "intro": "I build [AI that reasons and actually ships]: RAG systems, agents and computer vision, from the notebook all the way to production.",
+  "heroRoles": [
+    "RAG workflows at TEO",
+    "agentic systems",
+    "LangChain pipelines",
+    "computer vision tools"
+  ],
+  "resume": "/resume.pdf"
+}

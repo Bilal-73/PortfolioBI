@@ -3,7 +3,24 @@ import { profile } from "@/data/profile";
 import { HeroCanvas } from "./HeroCanvas";
 import { SplitText } from "./Section";
 
-const roles = ["RAG workflows at TEO", "agentic systems", "LangChain pipelines", "computer vision tools"];
+const roles = profile.heroRoles;
+
+/** Renders text where [brackets] mark the highlighted part. */
+function Lede({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\[[^\]]+\])/).map((part, i) =>
+        part.startsWith("[") && part.endsWith("]") ? (
+          <span className="hl" key={i}>
+            {part.slice(1, -1)}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
 
 /** Live time in Islamabad. */
 function useClock() {
@@ -96,8 +113,7 @@ export function Hero() {
       </h1>
       <div className="hero-bottom">
         <p className="hero-lede reveal-up" style={{ ["--d" as string]: ".9s" }}>
-          I build <span className="hl">AI that reasons and actually ships</span>: RAG systems, agents and computer vision, from the notebook
-          all the way to production.
+          <Lede text={profile.intro} />
         </p>
         <div className="hero-role reveal-up mono" style={{ ["--d" as string]: "1s" }}>
           <span className="muted">currently</span>

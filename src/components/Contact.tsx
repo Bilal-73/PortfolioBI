@@ -44,7 +44,7 @@ export function Contact() {
         <a className="btn-ghost mono magnetic" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
           LinkedIn ↗
         </a>
-        <a className="btn-ghost mono magnetic" href="/resume.pdf" target="_blank" rel="noopener noreferrer">
+        <a className="btn-ghost mono magnetic" href={encodeURI(profile.resume)} target="_blank" rel="noopener noreferrer">
           Résumé ↗
         </a>
       </div>
