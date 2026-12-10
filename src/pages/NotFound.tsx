@@ -1,17 +1,33 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import { Grain } from "@/components/Chrome";
 
 const NotFound = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    document.body.classList.add("loaded");
+    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+  }, [location.pathname]);
+
   return (
-    <div className="container-wide flex min-h-screen flex-col items-start justify-center">
-      <span className="sticker -rotate-3 bg-pop-pink">404</span>
-      <h1 className="mt-6 text-5xl font-extrabold sm:text-7xl">
-        This page <span className="hl">doesn't</span> exist.
-      </h1>
-      <p className="mt-4 font-hand text-2xl">probably my fault, not yours</p>
-      <Link to="/" className="btn-pop btn-pop-orange mt-8">
-        Back to the homepage
-      </Link>
-    </div>
+    <>
+      <Grain />
+      <Navbar />
+      <main className="page" style={{ minHeight: "80svh" }}>
+        <p className="mono muted">0 chunks retrieved for “{location.pathname}”</p>
+        <h1 className="big-404">
+          4<em>0</em>4
+        </h1>
+        <p style={{ fontSize: 20, color: "#c9c8c2", maxWidth: "40ch" }}>This page isn't in the index. The rest of the site still is.</p>
+        <Link to="/" className="btn-pill magnetic" style={{ marginTop: 24 }}>
+          ← Back home
+        </Link>
+      </main>
+      <Footer />
+    </>
   );
 };
 

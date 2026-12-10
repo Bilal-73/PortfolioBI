@@ -1,6 +1,6 @@
 export const profile = {
   name: "Bilal Imran",
-  currentRole: "AI Associate Software Engineer",
+  currentRole: "AI Engineer",
   currentCompany: "TEO",
   location: "Islamabad, Pakistan",
   email: "acc.bilalimran@gmail.com",

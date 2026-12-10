@@ -3,15 +3,19 @@ import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { Marquee } from "@/components/Marquee";
 import { About } from "@/components/About";
-import { Skills } from "@/components/Skills";
 import { Projects } from "@/components/Projects";
 import { Experience } from "@/components/Experience";
-import { Education } from "@/components/Education";
+import { Ask } from "@/components/Ask";
+import { Skills } from "@/components/Skills";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
+import { Grain, Loader, ScrollProgress } from "@/components/Chrome";
+import { useReveal } from "@/hooks/useReveal";
 
 const Index = () => {
-  // Links like "/#projects" from other pages land before fonts settle the layout,
+  useReveal();
+
+  // Links like "/#work" from other pages land before fonts settle the layout,
   // so the browser's own jump misses. Jump again once fonts are in.
   useEffect(() => {
     const id = window.location.hash.slice(1);
@@ -20,7 +24,10 @@ const Index = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <>
+      <Loader />
+      <ScrollProgress />
+      <Grain />
       <Navbar home />
       <main>
         <Hero />
@@ -28,12 +35,12 @@ const Index = () => {
         <About />
         <Projects />
         <Experience />
+        <Ask />
         <Skills />
-        <Education />
         <Contact />
       </main>
       <Footer />
-    </div>
+    </>
   );
 };
 

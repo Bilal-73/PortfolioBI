@@ -1,58 +1,103 @@
 import { useEffect, useRef, useState } from "react";
+import { hasFinePointer, prefersReducedMotion } from "@/lib/motion";
 
 /**
- * A dot that follows the pointer and grows into a labelled bubble over any element
- * with `data-cursor="LABEL"`. Only mounts on precise pointers without reduced motion,
- * so touch devices and keyboard users keep the system cursor.
+ * A lime dot plus a trailing ring. The ring grows over links and buttons, and fills
+ * with a label over any element with `data-cursor="LABEL"`. It also drives the
+ * `.magnetic` pull, and the tilt/spotlight on `.card` and `.spot` elements.
+ * Only mounts on precise pointers without reduced motion.
  */
 export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
-  const [label, setLabel] = useState<string | null>(null);
-  const [visible, setVisible] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [label, setLabel] = useState("View");
+  const dot = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const query = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
-    const update = () => setEnabled(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    setEnabled(hasFinePointer() && !prefersReducedMotion());
   }, []);
 
   useEffect(() => {
     if (!enabled) return;
-    const root = document.documentElement;
-    root.classList.add("has-custom-cursor");
+    const body = document.body;
+    body.classList.add("has-cursor");
+    let mx = innerWidth / 2,
+      my = innerHeight / 2,
+      rx = mx,
+      ry = my,
+      raf = 0;
 
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      setVisible(true);
-      if (ref.current) ref.current.style.translate = `${e.clientX}px ${e.clientY}px`;
-      const target = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-cursor]") : null;
-      setLabel(target?.dataset.cursor ?? null);
-    };
-    const leave = () => setVisible(false);
+      mx = e.clientX;
+      my = e.clientY;
+      if (dot.current) dot.current.style.transform = `translate(${mx}px,${my}px)`;
 
-    window.addEventListener("pointermove", move);
-    document.addEventListener("pointerleave", leave);
+      const t = e.target instanceof Element ? e.target : null;
+      // spotlight + tilt
+      const fx = t?.closest<HTMLElement>(".card:not(.card-end),.spot");
+      if (fx) {
+        const r = fx.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width,
+          y = (e.clientY - r.top) / r.height;
+        fx.style.setProperty("--mx", `${x * 100}%`);
+        fx.style.setProperty("--my", `${y * 100}%`);
+        if (fx.classList.contains("card")) {
+          fx.style.setProperty("--rx", `${((0.5 - y) * 6).toFixed(2)}deg`);
+          fx.style.setProperty("--ry", `${((x - 0.5) * 8).toFixed(2)}deg`);
+        }
+      }
+      // magnetic pull
+      const mg = t?.closest<HTMLElement>(".magnetic");
+      if (mg) {
+        const r = mg.getBoundingClientRect();
+        mg.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.25}px,${(e.clientY - r.top - r.height / 2) * 0.35}px)`;
+      }
+    };
+    const over = (e: PointerEvent) => {
+      const t = e.target instanceof Element ? e.target : null;
+      const c = t?.closest<HTMLElement>("[data-cursor]");
+      const h = t?.closest("a,button,.chips li,[data-hover]");
+      body.classList.toggle("c-text", !!c);
+      body.classList.toggle("c-hover", !c && !!h);
+      if (c) setLabel(c.dataset.cursor || "");
+    };
+    const out = (e: PointerEvent) => {
+      const t = e.target instanceof Element ? e.target : null;
+      const mg = t?.closest<HTMLElement>(".magnetic");
+      if (mg && !mg.contains(e.relatedTarget as Node)) mg.style.transform = "";
+      const card = t?.closest<HTMLElement>(".card");
+      if (card && !card.contains(e.relatedTarget as Node)) {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      }
+    };
+    const loop = () => {
+      rx += (mx - rx) * 0.18;
+      ry += (my - ry) * 0.18;
+      if (ring.current) ring.current.style.transform = `translate(${rx}px,${ry}px)`;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    addEventListener("pointermove", move);
+    document.addEventListener("pointerover", over);
+    document.addEventListener("pointerout", out);
     return () => {
-      root.classList.remove("has-custom-cursor");
-      window.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerleave", leave);
+      cancelAnimationFrame(raf);
+      body.classList.remove("has-cursor", "c-text", "c-hover");
+      removeEventListener("pointermove", move);
+      document.removeEventListener("pointerover", over);
+      document.removeEventListener("pointerout", out);
     };
   }, [enabled]);
 
   if (!enabled) return null;
-
   return (
-    <div
-      ref={ref}
-      aria-hidden
-      className={`pointer-events-none fixed left-0 top-0 z-[9999] -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] place-items-center rounded-full border-2 border-[hsl(var(--on-pop))] text-[11px] font-bold text-onpop transition-[transform,background-color,opacity] duration-200 ${
-        label ? "scale-100 bg-pop-lime" : "scale-[0.25] bg-pop-orange"
-      } ${visible ? "opacity-100" : "opacity-0"}`}
-    >
-      {label}
+    <div className="cursor" aria-hidden>
+      <div className="cring" ref={ring}>
+        <span className="clabel">{label}</span>
+      </div>
+      <div className="cdot" ref={dot} />
     </div>
   );
 }

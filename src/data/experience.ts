@@ -4,20 +4,33 @@ export interface Job {
   location: string;
   duration: string;
   highlights: string[];
+  /** One-line summary shown instead of bullets when there are none. */
+  summary?: string;
+  /** Shows a "Promoted" badge next to the role. */
+  promoted?: boolean;
 }
 
 export const experiences: Job[] = [
   {
-    role: "AI Associate Software Engineer",
+    role: "AI Engineer",
     company: "TEO",
     location: "Islamabad",
-    duration: "Jun 2026 – Now",
+    duration: "Sep 2026 – Now",
+    promoted: true,
     highlights: [
       "Building RAG workflows with a focus on retrieval and answer quality",
       "Designing LangChain pipelines meant to hold up in production",
       "Developing agentic systems with tool use, planning and orchestration",
       "Working with a Danish product team on applied AI delivery",
     ],
+  },
+  {
+    role: "AI Associate Software Engineer",
+    company: "TEO",
+    location: "Islamabad",
+    duration: "Jun – Aug 2026",
+    highlights: [],
+    summary: "Joined TEO's AI team and was promoted to AI Engineer after three months.",
   },
   {
     role: "AI Intern",
