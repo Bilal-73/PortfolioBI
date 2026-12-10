@@ -1,0 +1,16 @@
+{
+  "degree": "BS Computer Science, AI specialisation",
+  "institution": "PMAS Arid Agriculture University",
+  "years": "2022 – 2026",
+  "gpa": "3.89",
+  "achievements": [
+    "Best Final Year Project Award",
+    "Runner-up, university coding competition",
+    "Scholarship recipient"
+  ],
+  "projectLead": {
+    "project": "NS-VQA",
+    "caseStudyId": "ns-vqa",
+    "summary": "Neural perception plus symbolic reasoning. Owned the architecture and the team's coding standards."
+  }
+}

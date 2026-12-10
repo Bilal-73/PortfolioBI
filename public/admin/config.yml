@@ -1,0 +1,301 @@
+# Admin for the portfolio (Decap CMS). Every "Publish" commits to main on GitHub,
+# and Netlify rebuilds the site in about a minute.
+# Locally, `npm run admin` (next to `npm run dev`) lets the admin edit the files on disk instead.
+
+backend:
+  name: github
+  repo: Bilal-73/PortfolioBI
+  branch: main
+  base_url: https://api.netlify.com
+  commit_messages:
+    update: "Admin: update {{collection}} · {{slug}}"
+    uploadMedia: "Admin: upload {{path}}"
+
+local_backend: true
+
+site_url: https://portfoliobilalimran.netlify.app
+display_url: https://portfoliobilalimran.netlify.app
+
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  # ---------------------------------------------------------------- Profile
+  - name: profile
+    label: Profile & links
+    editor: { preview: false }
+    files:
+      - name: profile
+        label: Profile, hero & links
+        file: src/content/profile.json
+        fields:
+          - { name: name, label: Name, widget: string }
+          - { name: currentRole, label: Current role, widget: string }
+          - { name: currentCompany, label: Current company, widget: string }
+          - { name: location, label: Location, widget: string }
+          - name: intro
+            label: Hero intro line
+            widget: text
+            hint: "Put the part to highlight in [square brackets]."
+          - name: heroRoles
+            label: '"Currently" phrases (rotate in the hero)'
+            label_singular: phrase
+            widget: list
+            collapsed: false
+            field: { name: phrase, label: Phrase, widget: string }
+          - { name: email, label: Email, widget: string }
+          - { name: github, label: GitHub URL, widget: string }
+          - { name: linkedin, label: LinkedIn URL, widget: string }
+          - { name: instagram, label: Instagram URL, widget: string }
+          - { name: facebook, label: Facebook URL, widget: string }
+          - name: resume
+            label: Résumé (PDF)
+            widget: file
+            hint: "Upload a new PDF to replace the résumé link."
+
+  # ---------------------------------------------------------------- Projects
+  - name: projects
+    label: Projects
+    editor: { preview: false }
+    files:
+      - name: projects
+        label: Projects (Work section)
+        file: src/content/projects.json
+        fields:
+          - name: projects
+            label: Projects
+            label_singular: Project
+            widget: list
+            summary: "{{fields.title}} · {{fields.category}}"
+            hint: "Order here is the order on the site. Drag to reorder."
+            fields:
+              - name: id
+                label: ID
+                widget: string
+                hint: "Short id used in the URL, lowercase-with-dashes (e.g. medical-rag). Don't change it for projects with a case study."
+              - { name: title, label: Title, widget: string }
+              - { name: area, label: Area (small label on the card), widget: string }
+              - name: category
+                label: Category (filter)
+                widget: select
+                options: ["RAG", "Computer vision", "NLP", "Agents", "Other"]
+              - name: oneLiner
+                label: One-liner (back of the card)
+                widget: text
+                hint: "Put the part to highlight in [square brackets]."
+              - { name: description, label: Description, widget: text }
+              - name: technologies
+                label: Technologies
+                label_singular: technology
+                widget: list
+                collapsed: false
+                field: { name: tech, label: Technology, widget: string }
+              - name: links
+                label: Links
+                label_singular: Link
+                widget: list
+                summary: "{{fields.label}}"
+                hint: "The first link is the main one."
+                fields:
+                  - { name: label, label: Button text, widget: string }
+                  - { name: url, label: URL, widget: string }
+              - { name: featured, label: Featured, widget: boolean, required: false, default: false }
+              - name: caseStudy
+                label: Has a case study page
+                widget: boolean
+                required: false
+                default: false
+                hint: "Turn on only if there is a matching entry in Case studies with the same ID."
+              - { name: image, label: Screenshot, widget: image, required: false }
+              - name: viz
+                label: Card visual
+                widget: select
+                options: ["graph", "docs", "page", "face", "mail", "fields", "flow", "boxes", "term", "langs", "chat", "hub"]
+              - name: hue
+                label: Card colour (hue 0–360)
+                widget: number
+                value_type: int
+                min: 0
+                max: 360
+                hint: "72 = lime, 150 = green, 190 = cyan, 265 = violet, 320 = pink, 20 = orange."
+              - name: vizLabel
+                label: Caption under the visual
+                widget: string
+                hint: "Put the part to highlight in [square brackets]. Don't invent numbers."
+              - { name: note, label: Footer note, widget: string }
+
+  # ---------------------------------------------------------------- Case studies
+  - name: case_studies
+    label: Case studies
+    editor: { preview: false }
+    files:
+      - name: case_studies
+        label: Case studies (/work/…)
+        file: src/content/case-studies.json
+        fields:
+          - name: caseStudies
+            label: Case studies
+            label_singular: Case study
+            widget: list
+            summary: "{{fields.id}} · {{fields.headline}}"
+            fields:
+              - name: id
+                label: Project ID
+                widget: string
+                hint: "Must match the project's ID, and that project needs 'Has a case study page' turned on."
+              - { name: headline, label: Headline, widget: string }
+              - { name: role, label: My role, widget: string }
+              - { name: timeline, label: Timeline, widget: string }
+              - { name: stack, label: Stack (one line), widget: string }
+              - name: badges
+                label: Badges
+                label_singular: badge
+                widget: list
+                collapsed: false
+                field: { name: badge, label: Badge, widget: string }
+              - { name: problem, label: The problem, widget: text }
+              - { name: approach, label: The approach, widget: text }
+              - name: flow
+                label: Pipeline steps (left to right)
+                label_singular: Step
+                widget: list
+                summary: "{{fields.label}}"
+                fields:
+                  - { name: label, label: Step, widget: string }
+                  - { name: detail, label: Detail, widget: string, required: false }
+              - name: decisions
+                label: Key decisions
+                label_singular: Decision
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: body, label: Explanation, widget: text }
+              - name: results
+                label: Results
+                label_singular: result
+                widget: list
+                collapsed: false
+                required: false
+                hint: "Only real results. No invented numbers."
+                field: { name: result, label: Result, widget: text }
+
+  # ---------------------------------------------------------------- Experience
+  - name: experience
+    label: Experience & education
+    editor: { preview: false }
+    files:
+      - name: jobs
+        label: Jobs
+        file: src/content/experience.json
+        fields:
+          - name: jobs
+            label: Jobs
+            label_singular: Job
+            widget: list
+            summary: "{{fields.role}} at {{fields.company}} · {{fields.duration}}"
+            hint: "Newest first. The first job is shown as 'Now' on the timeline."
+            fields:
+              - { name: role, label: Role, widget: string }
+              - { name: company, label: Company, widget: string }
+              - { name: location, label: Location, widget: string }
+              - name: duration
+                label: Dates
+                widget: string
+                hint: "e.g. Jun – Aug 2026, or Sep 2026 – Now"
+              - name: highlights
+                label: What I did (bullet points)
+                label_singular: point
+                widget: list
+                collapsed: false
+                required: false
+                field: { name: point, label: Point, widget: string }
+                hint: "No full stop at the end; the site adds it."
+              - name: summary
+                label: Summary (shown only when there are no bullet points)
+                widget: text
+                required: false
+              - name: promoted
+                label: Promoted into this role
+                widget: boolean
+                required: false
+                default: false
+      - name: education
+        label: Education
+        file: src/content/education.json
+        fields:
+          - name: degree
+            label: Degree
+            widget: string
+            hint: "Text before the comma is the big title, e.g. 'BS Computer Science, AI specialisation'."
+          - { name: institution, label: University, widget: string }
+          - { name: years, label: Years, widget: string }
+          - { name: gpa, label: GPA, widget: string }
+          - name: achievements
+            label: Achievements
+            label_singular: achievement
+            widget: list
+            collapsed: false
+            field: { name: achievement, label: Achievement, widget: string }
+            hint: "The first one is shown on the final-year project card."
+          - name: projectLead
+            label: Final-year project
+            widget: object
+            fields:
+              - { name: project, label: Project name, widget: string }
+              - { name: caseStudyId, label: Case study ID, widget: string }
+              - { name: summary, label: Summary, widget: text }
+
+  # ---------------------------------------------------------------- Certificates
+  - name: certificates
+    label: Certificates
+    editor: { preview: false }
+    files:
+      - name: certificates
+        label: Certificates
+        file: src/content/certificates.json
+        fields:
+          - name: certificates
+            label: Certificates
+            label_singular: Certificate
+            widget: list
+            summary: "{{fields.name}} · {{fields.issuer}} · {{fields.date}}"
+            hint: "Most relevant first."
+            fields:
+              - { name: name, label: Course name, widget: string }
+              - name: issuer
+                label: Issuer
+                widget: string
+                hint: "DataCamp shows the DataCamp logo on the card."
+              - { name: date, label: Date (as on the certificate), widget: string, hint: "e.g. Mar 2026" }
+              - { name: hours, label: Hours, widget: number, value_type: int, min: 1 }
+              - { name: tag, label: Tag (one word), widget: string }
+              - { name: file, label: Certificate PDF, widget: file }
+              - name: image
+                label: Certificate image
+                widget: image
+                hint: "A landscape picture of the certificate (about 1400 × 808), shown on hover and in the popup."
+
+  # ---------------------------------------------------------------- Skills
+  - name: skills
+    label: Skills
+    editor: { preview: false }
+    files:
+      - name: skills
+        label: Skills (Stack section)
+        file: src/content/skills.json
+        fields:
+          - name: skillGroups
+            label: Skill groups
+            label_singular: Group
+            widget: list
+            summary: "{{fields.label}}"
+            hint: "Keep the group names (Languages, AI & ML, Frameworks, Front end, Data & infra) so the Stack layout stays as designed."
+            fields:
+              - { name: label, label: Group name, widget: string }
+              - name: items
+                label: Skills
+                label_singular: skill
+                widget: list
+                collapsed: false
+                field: { name: skill, label: Skill, widget: string }

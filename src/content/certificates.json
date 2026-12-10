@@ -1,0 +1,40 @@
+{
+  "certificates": [
+    {
+      "name": "Designing Agentic Systems with LangChain",
+      "issuer": "DataCamp",
+      "date": "Mar 2026",
+      "hours": 3,
+      "tag": "Agents",
+      "file": "/Certifcates/Designing Agentic Systems with LangChain.pdf",
+      "image": "/Certifcates/thumbs/agentic-langchain-large.jpg"
+    },
+    {
+      "name": "Fine-Tuning with Llama 3",
+      "issuer": "DataCamp",
+      "date": "Mar 2026",
+      "hours": 2,
+      "tag": "LLMs",
+      "file": "/Certifcates/Fine-Tuning with Llama 3.pdf",
+      "image": "/Certifcates/thumbs/llama3-large.jpg"
+    },
+    {
+      "name": "Understanding Cloud Computing",
+      "issuer": "DataCamp",
+      "date": "Mar 2026",
+      "hours": 2,
+      "tag": "Cloud",
+      "file": "/Certifcates/Understanding Cloud Computing.pdf",
+      "image": "/Certifcates/thumbs/cloud-large.jpg"
+    },
+    {
+      "name": "Introduction to Python",
+      "issuer": "DataCamp",
+      "date": "Feb 2026",
+      "hours": 4,
+      "tag": "Python",
+      "file": "/Certifcates/IntroductionToPythonDataCamp.pdf",
+      "image": "/Certifcates/thumbs/python-large.jpg"
+    }
+  ]
+}

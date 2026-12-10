@@ -15,17 +15,18 @@ Bilal Imran's personal portfolio site, live at https://portfoliobilalimran.netli
 - `src/pages/Index.tsx` is the one-page site: Loader, Navbar, Hero, Marquee, About, Projects (Work), Experience, Ask, Skills (Stack), Contact, Footer.
 - `src/pages/CaseStudy.tsx` is the `/work/:id` route. `src/pages/PaidProjects.tsx` is `/paid-projects` (freelance). `NotFound.tsx` is the 404.
 - `public/_redirects` sends every path to `index.html` on Netlify, so `/work/:id` and `/paid-projects` work when opened directly (they used to 404).
-- Content lives in `src/data/`. Edit content here, not in components:
-  - `profile.ts`: name, role, links
-  - `projects.ts`: 12 projects. Each has `category`, `featured`, `caseStudy`, optional `image`, plus the card visual fields `viz` (which SVG in `ProjectViz.tsx`), `hue` (card colour), `vizLabel` (caption; `[brackets]` are highlighted) and `note` (footer line)
-  - `caseStudies.ts`: long-form write-ups for projects with `caseStudy: true`
-  - `experience.ts`: jobs (optional `promoted` badge, `summary` when there are no bullets), education, certificates
-  - `skills.ts`: also feeds the hero's floating skill points and the Stack bento (layout per group label in `Skills.tsx`)
+- Content lives in **`src/content/*.json`** (profile, projects, case-studies, experience, education, certificates, skills). The admin edits these files. `src/data/*.ts` only holds the TypeScript types and re-exports the JSON, so components import from `@/data/...` as before:
+  - `profile.json`: name, role, links, hero intro (`[brackets]` highlighted), the rotating "currently" phrases, résumé path
+  - `projects.json`: 12 projects. Each has `category`, `featured`, `caseStudy`, optional `image`, plus the card visual fields `viz` (which SVG in `ProjectViz.tsx`), `hue` (card colour), `vizLabel` (caption; `[brackets]` are highlighted), `note` (footer line) and `oneLiner`
+  - `case-studies.json`: long-form write-ups for projects with `caseStudy: true`
+  - `experience.json` (jobs, newest first; optional `promoted`, `summary` when there are no bullets), `education.json`, `certificates.json`
+  - `skills.json`: also feeds the hero's floating skill points and the Stack bento (layout per group label in `Skills.tsx`)
+- **Admin (`/admin`)**: Decap CMS, `public/admin/index.html` + `public/admin/config.yml` (the forms). Publishing commits to `main` on GitHub and Netlify rebuilds. Uploads go to `public/uploads`. Login is GitHub through Netlify's OAuth provider (needs a GitHub OAuth app whose keys Bilal adds in Netlify). Local preview: `npm run dev` plus `npm run admin` (decap-server on 8081), then open `http://localhost:8080/admin/index.html` and click Login; edits write straight to the files on disk. When adding a content field, add it to the JSON, the type in `src/data`, and `config.yml`.
 - Shared pieces:
   - `HeroCanvas.tsx`: the hero canvas. ① retrieve: the cursor (or an idle drift) is a query linked to its top-k nearest skills; ② attend: those skills form a row with violet self-attention arcs. Pauses when off screen.
   - `Ask.tsx`: "Ask my portfolio", a keyword-retrieval demo over `src/data` (IDF-weighted overlap + a few synonyms). Preset questions have hand-written answers with citations.
   - `Chrome.tsx`: Loader (once per session, sets `body.loaded`), ScrollProgress, Grain
-  - `CustomCursor.tsx`: dot + ring, only on precise pointers without reduced motion; label via `data-cursor="LABEL"`. Also drives `.magnetic` pull and the tilt/spotlight on `.card` / `.spot`.
+  - `CustomCursor.tsx`: dot + ring, only on precise pointers without reduced motion; label via `data-cursor="LABEL"`. Also drives `.magnetic` pull and the spotlight on `.card` / `.spot`. Whole-card targets (project cards, certificate cards) deliberately have no `data-cursor` label and no tilt: the big label blob and tilt felt like the card was pushing the mouse away.
   - `Section.tsx`: `SectionLabel` (numbered label) and `SplitText` (per-character title animation)
   - `hooks/useReveal.ts`: adds `is-in` to `[data-reveal]` / `[data-on-view]` elements on scroll and counts up `[data-count]`
 
@@ -62,7 +63,7 @@ Bilal Imran's personal portfolio site, live at https://portfoliobilalimran.netli
 ## Open items / ideas
 
 - **Third case study:** Doculens or Gate Keeper AI. He hasn't decided.
-- **Screenshots and real metrics:** he still needs to supply project screenshots (they go in the `image` field in `projects.ts`) and real results numbers for the case studies.
+- **Screenshots and real metrics:** he still needs to supply project screenshots (the `image` field of a project, uploadable in the admin) and real results numbers for the case studies.
 - **Medical RAG details:** Medical RAG's case study says "Personal project" / "Code on GitHub" in the role and timeline boxes, because the real values aren't known. Confirm them with him.
 
 ## Gotchas
