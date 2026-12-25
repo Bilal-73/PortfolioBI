@@ -1,17 +1,17 @@
-import { Fragment, useEffect } from "react";
+import { Fragment } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { Grain, ScrollProgress } from "@/components/Chrome";
-import { useReveal } from "@/hooks/useReveal";
 import { caseStudies, getCaseStudy } from "@/data/caseStudies";
 import { projects } from "@/data/projects";
+import { profile } from "@/data/profile";
 import { pad2 } from "@/lib/motion";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import NotFound from "./NotFound";
 
 const sections = [
   { id: "problem", label: "Problem" },
-  { id: "how", label: "How it works" },
+  { id: "how-it-works", label: "How it works" },
   { id: "decisions", label: "Key decisions" },
   { id: "results", label: "Results" },
 ];
@@ -20,24 +20,19 @@ export default function CaseStudy() {
   const { id = "" } = useParams();
   const study = getCaseStudy(id);
   const project = projects.find((p) => p.id === id);
-  useReveal([id]);
-  useEffect(() => {
-    document.body.classList.add("loaded");
-  }, []);
+  useDocumentTitle(project ? `${project.title} · ${profile.name}` : profile.name);
   if (!study || !project) return <NotFound />;
 
   const index = caseStudies.indexOf(study);
   const next = caseStudies[(index + 1) % caseStudies.length];
-  const nextProject = projects.find((p) => p.id === next.id);
+  const nextProject = next.id !== study.id ? projects.find((p) => p.id === next.id) : undefined;
 
   return (
     <>
-      <ScrollProgress />
-      <Grain />
       <Navbar active="work" />
-      <main className="page cs-page" style={{ ["--c" as string]: "var(--lime)" }}>
+      <main className="page">
         <Link to="/#work" className="back">
-          ← back to work
+          ← Back to work
         </Link>
         <div className="cs-badges">
           <span>Case study · {pad2(index + 1)}</span>
@@ -45,8 +40,8 @@ export default function CaseStudy() {
             <span key={b}>{b}</span>
           ))}
         </div>
-        <h1 className="cs-h2">{study.headline}</h1>
-        <dl className="cs-meta mono" data-reveal>
+        <h1 className="page-h1">{study.headline}</h1>
+        <dl className="cs-meta">
           {[
             ["Project", project.title],
             ["Role", study.role],
@@ -67,18 +62,18 @@ export default function CaseStudy() {
           ))}
         </nav>
 
-        <section id="problem" data-reveal>
-          <h3>The problem</h3>
+        <section id="problem" className="cs-sec">
+          <h2>The problem</h2>
           <p>{study.problem}</p>
         </section>
 
-        <section id="how" data-reveal>
-          <h3>How it works</h3>
+        <section id="how-it-works" className="cs-sec">
+          <h2>How it works</h2>
           <p>{study.approach}</p>
           <div className="cs-flow">
             {study.flow.map((f, i) => (
               <Fragment key={f.label}>
-                {i > 0 && <i>→</i>}
+                {i > 0 && <i aria-hidden>→</i>}
                 <span>
                   {f.label}
                   {f.detail && <small>{f.detail}</small>}
@@ -88,28 +83,28 @@ export default function CaseStudy() {
           </div>
         </section>
 
-        <section id="decisions" data-reveal>
-          <h3>Key decisions</h3>
+        <section id="decisions" className="cs-sec">
+          <h2>Key decisions</h2>
           <div className="cs-dec">
             {study.decisions.map((d) => (
               <div key={d.title}>
-                <h4>{d.title}</h4>
+                <h3>{d.title}</h3>
                 <p>{d.body}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section id="results" data-reveal>
-          <h3>Results</h3>
+        <section id="results" className="cs-sec">
+          <h2>Results</h2>
           <ul className="cs-res">
             {study.results.map((r) => (
               <li key={r}>{r}</li>
             ))}
           </ul>
           <div className="cs-links">
-            {project.links.map((l) => (
-              <a key={l.url} className="btn-ghost mono magnetic" href={l.url} target="_blank" rel="noopener noreferrer">
+            {project.links.map((l, i) => (
+              <a key={l.url} className={`btn ${i === 0 ? "g" : "o"}`} href={l.url} target="_blank" rel="noopener noreferrer">
                 {l.label} ↗
               </a>
             ))}
@@ -117,9 +112,12 @@ export default function CaseStudy() {
         </section>
 
         {nextProject && (
-          <Link className="cs-next" to={`/work/${next.id}`} data-cursor="Next">
-            <span className="mono muted">Next case study</span>
-            <b>{nextProject.title} →</b>
+          <Link className="cs-next" to={`/work/${next.id}`}>
+            <div>
+              <small>Next case study</small>
+              <b>{nextProject.title}</b>
+            </div>
+            <span aria-hidden>→</span>
           </Link>
         )}
       </main>

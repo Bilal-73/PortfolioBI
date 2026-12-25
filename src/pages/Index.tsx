@@ -1,16 +1,17 @@
 import { useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
+import { SearchSection } from "@/components/Search";
 import { Marquee } from "@/components/Marquee";
-import { About } from "@/components/About";
 import { Projects } from "@/components/Projects";
+import { HowIBuild } from "@/components/HowIBuild";
+import { Compare } from "@/components/Compare";
 import { Experience } from "@/components/Experience";
-import { Ask } from "@/components/Ask";
-import { Skills } from "@/components/Skills";
+import { Specs } from "@/components/Specs";
+import { Education } from "@/components/Education";
+import { GitHubActivity } from "@/components/GitHubActivity";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
-import { SideRail } from "@/components/SocialIcons";
-import { Grain, Loader, ScrollProgress } from "@/components/Chrome";
 import { useReveal } from "@/hooks/useReveal";
 
 const Index = () => {
@@ -26,19 +27,18 @@ const Index = () => {
 
   return (
     <>
-      <Loader />
-      <ScrollProgress />
-      <Grain />
       <Navbar home />
-      <SideRail />
       <main>
         <Hero />
+        <SearchSection />
         <Marquee />
-        <About />
         <Projects />
+        <HowIBuild />
         <Experience />
-        <Ask />
-        <Skills />
+        <Compare />
+        <Specs />
+        <Education />
+        <GitHubActivity />
         <Contact />
       </main>
       <Footer />

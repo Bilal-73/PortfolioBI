@@ -50,16 +50,7 @@ export function DownloadIcon({ size = 14 }: { size?: number }) {
   );
 }
 
-export function EyeIcon({ size = 15 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable={false}>
-      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
-
-/** The four social links as icon buttons. Style comes from `className` (e.g. "socials socials-hero"). */
+/** The four social links as icon buttons. Style comes from `className` (e.g. "socials socials-footer"). */
 export function SocialLinks({ className = "socials", size = 18 }: { className?: string; size?: number }) {
   return (
     <ul className={className}>
@@ -71,16 +62,5 @@ export function SocialLinks({ className = "socials", size = 18 }: { className?: 
         </li>
       ))}
     </ul>
-  );
-}
-
-/** Thin strip of social icons fixed to the left edge on wide screens. */
-export function SideRail() {
-  return (
-    <aside className="side-rail" aria-label="Social links">
-      <span className="rail-line" aria-hidden />
-      <SocialLinks className="socials socials-rail" size={17} />
-      <span className="rail-line" aria-hidden />
-    </aside>
   );
 }

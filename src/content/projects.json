@@ -29,6 +29,10 @@
         "React Native",
         "SQL Server"
       ],
+      "input": "Camera frame + a spoken question",
+      "output": "A spoken answer",
+      "keyIdea": "Grammar → pattern → ML fallback reasoning over a scene graph",
+      "proof": "Best FYP Award",
       "featured": true,
       "caseStudy": true
     },
@@ -56,6 +60,10 @@
         "RAGAS",
         "Streamlit"
       ],
+      "input": "A question about ten diabetes papers",
+      "output": "An answer that cites its chunks",
+      "keyIdea": "Hybrid dense + sparse search with reranking",
+      "proof": "Golden QA set + RAGAS",
       "featured": true,
       "caseStudy": true
     },
@@ -84,6 +92,9 @@
         "Azure OpenAI",
         "FastAPI"
       ],
+      "input": "PDFs, including tables and figures",
+      "output": "Answers plus retrieval logs",
+      "keyIdea": "Logs show why each chunk was or wasn't picked",
       "featured": true
     },
     {
@@ -109,6 +120,9 @@
         "Qdrant",
         "MediaPipe"
       ],
+      "input": "A face and a hand gesture at a kiosk",
+      "output": "Verified or rejected",
+      "keyIdea": "Liveness check rejects spoofing attempts",
       "featured": true
     },
     {
@@ -135,6 +149,9 @@
         "SMOTE",
         "Random Forest"
       ],
+      "input": "An email",
+      "output": "Phishing, spam or legit",
+      "keyIdea": "SMOTE rebalances the skewed classes",
       "featured": true
     },
     {
@@ -158,7 +175,10 @@
         "FastAPI",
         "TF-IDF",
         "Random Forest"
-      ]
+      ],
+      "input": "A résumé",
+      "output": "Contact details, skills and a job category",
+      "keyIdea": "Extraction and classification in one API"
     },
     {
       "id": "langchain-agents",
@@ -180,7 +200,10 @@
       "technologies": [
         "LangChain",
         "OpenAI"
-      ]
+      ],
+      "input": "A question",
+      "output": "An answer, using a calculator or search",
+      "keyIdea": "Reaches for a tool only when it needs one"
     },
     {
       "id": "yolov8-video",
@@ -202,7 +225,10 @@
       "technologies": [
         "Flask",
         "YOLOv8"
-      ]
+      ],
+      "input": "A video",
+      "output": "The video with every object labelled",
+      "keyIdea": "Frame-by-frame detection"
     },
     {
       "id": "streamlit-fastapi-course",
@@ -224,7 +250,10 @@
       "technologies": [
         "Streamlit",
         "FastAPI"
-      ]
+      ],
+      "input": "A live-coding session",
+      "output": "A Streamlit client talking to a FastAPI backend",
+      "keyIdea": "Taught as live demos"
     },
     {
       "id": "neural-mt",
@@ -246,7 +275,10 @@
       "technologies": [
         "Transformers",
         "PyTorch"
-      ]
+      ],
+      "input": "English, German or French text",
+      "output": "A translation",
+      "keyIdea": "Pretrained MarianMT models"
     },
     {
       "id": "chatbot-faqs",
@@ -269,7 +301,10 @@
         "Flask",
         "TF-IDF",
         "scikit-learn"
-      ]
+      ],
+      "input": "A question",
+      "output": "The closest matching FAQ answer",
+      "keyIdea": "Cosine similarity over TF-IDF"
     },
     {
       "id": "multilang-translator",
@@ -291,7 +326,10 @@
       "technologies": [
         "Flask",
         "deep-translator"
-      ]
+      ],
+      "input": "Text",
+      "output": "A translation in one of six languages",
+      "keyIdea": "Flask web app"
     }
   ]
 }

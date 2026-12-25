@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
-        display: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
-        serif: ['"Instrument Serif"', "Georgia", "serif"],
+        sans: ["Inter", "system-ui", "sans-serif"],
+        display: ["Archivo", "Inter", "system-ui", "sans-serif"],
+        tight: ['"Inter Tight"', "Inter", "system-ui", "sans-serif"],
         mono: ['"JetBrains Mono"', "monospace"],
       },
       boxShadow: {
@@ -33,8 +33,7 @@ export default {
           yellow: "hsl(var(--pop-yellow))",
           sky: "hsl(var(--pop-sky))",
         },
-        lime: "#d4ff3a",
-        violet: "#9d8cff",
+        brand: "var(--g)",
         onpop: "hsl(var(--on-pop))",
         paper: "hsl(var(--paper))",
         border: "hsl(var(--border))",

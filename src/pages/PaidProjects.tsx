@@ -1,11 +1,9 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { Grain, ScrollProgress } from "@/components/Chrome";
-import { useReveal } from "@/hooks/useReveal";
 import { profile } from "@/data/profile";
 import { pad2 } from "@/lib/motion";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const services = [
   {
@@ -35,48 +33,36 @@ const terms = [
 
 export default function PaidProjects() {
   const mailto = `mailto:${profile.email}?subject=${encodeURIComponent("Project enquiry")}`;
-  useReveal();
-  useEffect(() => {
-    document.body.classList.add("loaded");
-  }, []);
+  useDocumentTitle(`Paid projects · ${profile.name}`);
 
   return (
     <>
-      <ScrollProgress />
-      <Grain />
       <Navbar active="contact" />
       <main className="page">
         <Link to="/#contact" className="back">
-          ← back to contact
+          ← Back to contact
         </Link>
-        <div className="free-head">
-          <span className="mono muted">Freelance</span>
-          <h1 className="big-title" style={{ marginTop: 14 }}>
-            Have a project that needs an <em>AI engineer?</em>
-          </h1>
-          <p style={{ marginTop: 20, fontSize: 19 }}>
-            I take on paid projects in AI, web and data. Tell me what you're trying to build and I'll tell you honestly whether I'm a good
-            fit.
-          </p>
-        </div>
+        <div className="eb">Freelance</div>
+        <h1 className="page-h1">
+          Have a project that needs an <span>AI engineer?</span>
+        </h1>
+        <p className="lede">
+          I take on paid projects in AI, web and data. Tell me what you're trying to build and I'll tell you honestly whether I'm a good fit.
+        </p>
 
-        <h2 className="mono muted" style={{ margin: "64px 0 0", fontSize: 12 }}>
-          What I do
-        </h2>
+        <h2 className="sub-h">What I do</h2>
         <div className="free-grid">
           {services.map((s, i) => (
-            <div key={s.title} className="spot" data-reveal style={{ position: "relative", ["--d" as string]: `${i * 0.06}s` }}>
-              <b className="mono">{pad2(i + 1)}</b>
-              <h4>{s.title}</h4>
+            <div key={s.title}>
+              <b>{pad2(i + 1)}</b>
+              <h3>{s.title}</h3>
               <p>{s.description}</p>
             </div>
           ))}
         </div>
 
-        <h2 className="mono muted" style={{ margin: "40px 0 14px", fontSize: 12 }}>
-          How it works
-        </h2>
-        <dl className="terms mono" data-reveal>
+        <h2 className="sub-h">How it works</h2>
+        <dl className="terms">
           {terms.map((t) => (
             <div key={t.label}>
               <dt>{t.label}</dt>
@@ -85,10 +71,9 @@ export default function PaidProjects() {
           ))}
         </dl>
 
-        <div className="contact-actions" data-reveal>
-          <a className="btn-big magnetic" href={mailto} data-cursor="Write">
-            <span className="btn-big-fill" />
-            <span className="btn-big-text">Email me about a project</span>
+        <div className="ctas" style={{ marginTop: 48 }}>
+          <a className="btn g" href={mailto}>
+            Email me about a project
           </a>
         </div>
       </main>
