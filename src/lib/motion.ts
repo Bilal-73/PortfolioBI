@@ -1,10 +1,7 @@
-/** Motion helpers shared by the hand-written animations (canvas, scroll effects, cursor). */
+/** Motion helpers shared by the hand-written animations and scroll effects. */
 
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-export const hasFinePointer = () =>
-  typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 

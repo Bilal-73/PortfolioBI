@@ -4,11 +4,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { CustomCursor } from "@/components/CustomCursor";
 import { ResumeDialog } from "@/components/ResumeDialog";
+import { CommandPalette } from "@/components/Search";
+import { Chatbot } from "@/components/Chatbot";
 import Index from "./pages/Index";
 import CaseStudy from "./pages/CaseStudy";
 import PaidProjects from "./pages/PaidProjects";
+import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,15 +29,18 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
-      <Sonner />
-      <CustomCursor />
+      <Sonner theme="dark" position="bottom-center" />
       <ResumeDialog />
       <BrowserRouter>
         <ScrollToTop />
+        <CommandPalette />
+        <Chatbot />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/work/:id" element={<CaseStudy />} />
           <Route path="/paid-projects" element={<PaidProjects />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

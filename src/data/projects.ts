@@ -17,14 +17,22 @@ export interface Project {
   /** First link is the primary one the title points to. */
   links: ProjectLink[];
   technologies: string[];
+  /** Compare + search: what goes into the system, in a few words. */
+  input: string;
+  /** Compare + search: what comes out. */
+  output: string;
+  /** Compare: the one idea that makes it work. */
+  keyIdea: string;
+  /** Compare: an award or evaluation, only if real. Leave empty otherwise. */
+  proof?: string;
   featured?: boolean;
   /** Has a case-study page at /work/:id (content lives in caseStudies.ts). */
   caseStudy?: boolean;
   /** Optional screenshot in /public, shown on the large cards. */
   image?: string;
-  /** Card visual: which small animated SVG to draw (see ProjectViz.tsx). */
+  /** Card visual: which line drawing to show (see ProjectArt.tsx). */
   viz: ProjectViz;
-  /** Card accent hue (HSL degrees). */
+  /** Card gradient and icon colour (HSL hue, degrees). */
   hue: number;
   /** Caption under the visual; text in [brackets] is highlighted. */
   vizLabel: string;

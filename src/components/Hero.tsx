@@ -1,139 +1,84 @@
 import { useEffect, useState } from "react";
 import { profile } from "@/data/profile";
-import { HeroCanvas } from "./HeroCanvas";
-import { SocialLinks } from "./SocialIcons";
-import { SplitText } from "./Section";
+import { projects } from "@/data/projects";
+import { education } from "@/data/experience";
+import { prefersReducedMotion } from "@/lib/motion";
 
-const roles = profile.heroRoles;
-
-/** Renders text where [brackets] mark the highlighted part. */
-function Lede({ text }: { text: string }) {
+/** Text with the part in [brackets] set in white. */
+function Highlight({ text }: { text: string }) {
   return (
     <>
       {text.split(/(\[[^\]]+\])/).map((part, i) =>
-        part.startsWith("[") && part.endsWith("]") ? (
-          <span className="hl" key={i}>
-            {part.slice(1, -1)}
-          </span>
-        ) : (
-          part
-        ),
+        part.startsWith("[") ? <mark key={i}>{part.slice(1, -1)}</mark> : <span key={i}>{part}</span>,
       )}
     </>
   );
 }
 
-/** Live time in Islamabad. */
-function useClock() {
-  const fmt = () => {
-    try {
-      return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit" }).format(new Date());
-    } catch {
-      return "--:--";
-    }
-  };
-  const [time, setTime] = useState(fmt);
+/** Cycles through the "currently" phrases from the profile. */
+function useRotating(list: string[], ms = 2600) {
+  const [i, setI] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setTime(fmt()), 20000);
-    return () => clearInterval(id);
-  }, []);
-  return time;
-}
-
-/** Types each role out, pauses, deletes it, moves to the next. */
-function useTypewriter(words: string[]) {
-  const [text, setText] = useState("");
-  useEffect(() => {
-    let wi = 0,
-      ci = 0,
-      del = false,
-      id = 0;
-    const step = () => {
-      const w = words[wi];
-      setText(w.slice(0, ci));
-      if (!del && ci < w.length) {
-        ci++;
-        id = window.setTimeout(step, 70);
-      } else if (!del) {
-        del = true;
-        id = window.setTimeout(step, 1800);
-      } else if (ci > 0) {
-        ci--;
-        id = window.setTimeout(step, 35);
-      } else {
-        del = false;
-        wi = (wi + 1) % words.length;
-        id = window.setTimeout(step, 300);
-      }
-    };
-    step();
-    return () => clearTimeout(id);
-  }, [words]);
-  return text;
+    if (list.length < 2 || prefersReducedMotion()) return;
+    const t = window.setInterval(() => setI((n) => (n + 1) % list.length), ms);
+    return () => window.clearInterval(t);
+  }, [list.length, ms]);
+  return list[i] ?? "";
 }
 
 export function Hero() {
-  const time = useClock();
-  const role = useTypewriter(roles);
-  const [first, last] = profile.name.split(" ");
-
-  // Start the name's letter animation once the loader has gone.
-  useEffect(() => {
-    const start = () => document.querySelectorAll(".hero [data-chars]").forEach((s) => s.classList.add("is-in"));
-    if (document.body.classList.contains("loaded")) return start();
-    const mo = new MutationObserver(() => {
-      if (document.body.classList.contains("loaded")) {
-        start();
-        mo.disconnect();
-      }
-    });
-    mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    return () => mo.disconnect();
-  }, []);
-
+  const now = useRotating(profile.heroRoles);
   return (
     <section className="hero" id="top">
-      <HeroCanvas />
-      <div className="hero-vignette" aria-hidden />
-      <div className="hero-meta mono">
-        <span className="hero-tag reveal-up" style={{ ["--d" as string]: ".05s" }}>
-          Islamabad, PK · {time} PKT
-        </span>
-        <span className="hero-tag reveal-up" style={{ ["--d" as string]: ".12s" }}>
-          Move the cursor: retrieve, then attend
-        </span>
-      </div>
-      <h1 className="hero-title" aria-label={profile.name}>
-        <span className="line">
-          <SplitText text={first} base={0.25} />
-        </span>
-        <span className="line line-2">
-          <SplitText text={last} base={0.43} />
-          <em className="hero-serif">AI engineer.</em>
-        </span>
-      </h1>
-      <div className="hero-bottom">
-        <p className="hero-lede reveal-up" style={{ ["--d" as string]: ".9s" }}>
-          <Lede text={profile.intro} />
-        </p>
-        <div className="hero-role reveal-up mono" style={{ ["--d" as string]: "1s" }}>
-          <span className="muted">currently</span>
-          <span className="role-rot">{role}</span>
-          <span className="caret" />
+      <div className="gridbg" aria-hidden />
+      <div className="hero-glow" aria-hidden />
+      <div className="hero-in">
+        <div>
+          <div className="eb">
+            {profile.currentRole} · {profile.currentCompany}
+            <span className="now" aria-live="polite">
+              <i aria-hidden />
+              Currently: <b>{now}</b>
+            </span>
+          </div>
+          <h1>
+            AI that <span>reasons.</span>
+            <br />
+            Built to ship.
+          </h1>
+          <p className="hero-lede">
+            <Highlight text={profile.intro} />
+          </p>
+          <div className="ctas">
+            <a className="btn g" href="#work">
+              See the work ›
+            </a>
+            <a className="btn o" href="#contact">
+              Contact
+            </a>
+          </div>
+          <div className="stats">
+            <div>
+              <b>{projects.length}</b>Projects
+            </div>
+            <div>
+              <b>{education.gpa}</b>CGPA
+            </div>
+            <div>
+              <b>Best FYP</b>Award
+            </div>
+          </div>
         </div>
-        <div className="hero-actions reveal-up" style={{ ["--d" as string]: "1.1s" }}>
-          <a href="#work" className="hero-cta magnetic" data-cursor="Go">
-            <span>See the work</span>
-            <svg viewBox="0 0 24 24" aria-hidden>
-              <path d="M12 4v16m0 0-6-6m6 6 6-6" />
-            </svg>
-          </a>
-          <SocialLinks className="socials socials-hero" />
-        </div>
-      </div>
-      <div className="scroll-hint mono" aria-hidden>
-        <span>scroll</span>
-        <i />
+        <figure className="photo">
+          <img src="/ProfessionalPicture.webp" alt={profile.name} width={941} height={1402} />
+          <i aria-hidden />
+          <i aria-hidden />
+          <i aria-hidden />
+          <i aria-hidden />
+          <figcaption>
+            {profile.name} <span>{profile.location.split(",")[0]}</span>
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

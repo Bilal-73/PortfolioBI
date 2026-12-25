@@ -4,7 +4,7 @@ Bilal Imran's personal portfolio site, live at https://portfoliobilalimran.netli
 
 ## Stack and commands
 
-- **Stack:** Vite, React 18, TypeScript, Tailwind CSS 3, shadcn/ui primitives in `src/components/ui/` (mostly unused), React Router. Framer Motion is still installed but the v3 design no longer uses it.
+- **Stack:** Vite, React 18, TypeScript, Tailwind CSS 3, shadcn/ui primitives in `src/components/ui/` (mostly unused), React Router, `marked` for blog Markdown. Framer Motion is still installed but unused.
 - **Install:** `npm install`. A `bun.lockb` also exists; npm is what has been used.
 - **Dev server:** `npm run dev` serves on port 8080. `.claude/launch.json` has a `dev` config, but `.claude/` is not committed, so recreate it if needed.
 - **Checks:** `npm run build` builds, `npm test` runs vitest (one placeholder test), and `npx tsc -p tsconfig.app.json --noEmit` typechecks.
@@ -12,32 +12,36 @@ Bilal Imran's personal portfolio site, live at https://portfoliobilalimran.netli
 
 ## Structure
 
-- `src/pages/Index.tsx` is the one-page site: Loader, Navbar, Hero, Marquee, About, Projects (Work), Experience, Ask, Skills (Stack), Contact, Footer.
-- `src/pages/CaseStudy.tsx` is the `/work/:id` route. `src/pages/PaidProjects.tsx` is `/paid-projects` (freelance). `NotFound.tsx` is the 404.
-- `public/_redirects` sends every path to `index.html` on Netlify, so `/work/:id` and `/paid-projects` work when opened directly (they used to 404).
-- Content lives in **`src/content/*.json`** (profile, projects, case-studies, experience, education, certificates, skills). The admin edits these files. `src/data/*.ts` only holds the TypeScript types and re-exports the JSON, so components import from `@/data/...` as before:
-  - `profile.json`: name, role, links, hero intro (`[brackets]` highlighted), the rotating "currently" phrases, résumé path
-  - `projects.json`: 12 projects. Each has `category`, `featured`, `caseStudy`, optional `image`, plus the card visual fields `viz` (which SVG in `ProjectViz.tsx`), `hue` (card colour), `vizLabel` (caption; `[brackets]` are highlighted), `note` (footer line) and `oneLiner`
-  - `case-studies.json`: long-form write-ups for projects with `caseStudy: true`
-  - `experience.json` (jobs, newest first; optional `promoted`, `summary` when there are no bullets), `education.json`, `certificates.json`
-  - `skills.json`: also feeds the hero's floating skill points and the Stack bento (layout per group label in `Skills.tsx`)
-- **Admin (`/admin`)**: Decap CMS, `public/admin/index.html` + `public/admin/config.yml` (the forms). Publishing commits to `main` on GitHub and Netlify rebuilds. Uploads go to `public/uploads`. Login is GitHub through Netlify's OAuth provider (needs a GitHub OAuth app whose keys Bilal adds in Netlify). Local preview: `npm run dev` plus `npm run admin` (decap-server on 8081), then open `http://localhost:8080/admin/index.html` and click Login; edits write straight to the files on disk. When adding a content field, add it to the JSON, the type in `src/data`, and `config.yml`.
+- `src/pages/Index.tsx` is the one-page site: Navbar, Hero, SearchSection, Marquee, Projects (Work), HowIBuild, Experience, Compare, Specs, Education, GitHubActivity, Contact, Footer.
+- Other routes: `CaseStudy.tsx` (`/work/:id`), `PaidProjects.tsx` (`/paid-projects`), `Blog.tsx` (`/blog`), `BlogPost.tsx` (`/blog/:slug`), `NotFound.tsx`.
+- `public/_redirects` sends every path to `index.html` on Netlify, so direct links to routes work.
+- Content lives in **`src/content/*.json`** (profile, projects, case-studies, experience, education, certificates, skills) plus **`src/content/blog/*.md`**. The admin edits these files. `src/data/*.ts` holds the types and re-exports, so components import from `@/data/...`:
+  - `profile.json`: name, role, links, hero paragraph (`intro`, `[brackets]` set in white), the rotating "Currently:" phrases (`heroRoles`), résumé path
+  - `projects.json`: 12 projects. Card fields: `category`, `featured` (shown first), `caseStudy`, optional `image`, `viz` (line drawing in `ProjectArt.tsx`), `hue` (card gradient + icon colour), `oneLiner`. Compare/search fields: `input`, `output`, `keyIdea`, optional `proof` (only real awards or evaluations). `vizLabel` and `note` are left over from v3 and not shown.
+  - `case-studies.json`, `experience.json` (newest first; a `promoted` current job shows the next job at the same company as its promotion track), `education.json`, `certificates.json`
+  - `skills.json`: feeds the Tech specs section (group labels map to spec names in `Specs.tsx`) and search
+  - `blog/*.md`: one Markdown file per post with front matter (title, date, summary, tags, cover, draft). File name = URL slug. Parsed by a small front-matter reader in `src/data/blog.ts`. No posts yet; `/blog` shows a "first post coming soon" state. **Never write posts for Bilal.**
+- **Admin (`/admin`)**: Decap CMS, `public/admin/index.html` + `public/admin/config.yml` (the forms, including a Blog folder collection). Publishing commits to `main` on GitHub and Netlify rebuilds. Uploads go to `public/uploads`. Login is GitHub through Netlify's OAuth provider (needs a GitHub OAuth app whose keys Bilal adds in Netlify). Local preview: `npm run dev` plus `npm run admin` (decap-server on 8081), then open `http://localhost:8080/admin/index.html` and click Login; edits write straight to the files on disk. When adding a content field, add it to the JSON, the type in `src/data`, and `config.yml`.
 - Shared pieces:
-  - `HeroCanvas.tsx`: the hero canvas. ① retrieve: the cursor (or an idle drift) is a query linked to its top-k nearest skills; ② attend: those skills form a row with violet self-attention arcs. Pauses when off screen.
-  - `Ask.tsx`: "Ask my portfolio", a keyword-retrieval demo over `src/data` (IDF-weighted overlap + a few synonyms). Preset questions have hand-written answers with citations.
-  - `Chrome.tsx`: Loader (once per session, sets `body.loaded`), ScrollProgress, Grain
-  - `CustomCursor.tsx`: dot + ring, only on precise pointers without reduced motion; label via `data-cursor="LABEL"`. Also drives `.magnetic` pull and the spotlight on `.card` / `.spot`. Whole-card targets (project cards, certificate cards) deliberately have no `data-cursor` label and no tilt: the big label blob and tilt felt like the card was pushing the mouse away.
-  - `Section.tsx`: `SectionLabel` (numbered label) and `SplitText` (per-character title animation)
-  - `hooks/useReveal.ts`: adds `is-in` to `[data-reveal]` / `[data-on-view]` elements on scroll and counts up `[data-count]`
+  - `lib/portfolioIndex.ts`: one index over all content, used by search, ⌘K and the chatbot. Hand-written preset answers built from the data, a "does he know X" skill answer, and IDF keyword retrieval as fallback. Every answer has sources. No AI model, nothing leaves the browser.
+  - `Search.tsx`: the Raycast-style `SearchWindow` (list + detail pane), `SearchSection` (types demo searches until touched) and `CommandPalette` (⌘K / Ctrl+K on every page; `openPalette()` in `lib/palette.ts`).
+  - `Chatbot.tsx`: "Ask me" bubble on every page, answers from `portfolioIndex` with sources. Bilal chose this free, no-AI version over a Claude-powered one.
+  - `ProjectArt.tsx`: 24px `Glyph`/`Icon` set and 200×120 card drawings per `viz`. `lib/hue.ts` makes the `--h` style.
+  - `HowIBuild.tsx`: "Live run": a Raycast-style terminal window pinned while you scroll; five steps (Parse, Retrieve, Reason, Evaluate, Ship) go queued → running → done and their log lines type out. Chosen from 3 options in `mockups/v7-howibuild.html` (also: pipeline line, stacked cards).
+  - `Compare.tsx`: two projects head to head with a VS badge; shared tools glow in the accent colour.
+  - `GitHubActivity.tsx`: latest public repos from the GitHub API, fetched when near view, cached per visit.
+  - `ResumeDialog.tsx` (pdf.js popup, `openResume()` in `lib/resume.ts`), `hooks/useReveal.ts`, `hooks/useGo.ts` (route / "/#section" / external), `hooks/useDocumentTitle.ts`.
 
-## Design system ("Retrieve + Attend", v3, dark only)
+## Design system (v4 "Hybrid", dark only)
 
-- Chosen by Bilal from a set of HTML variations (vector search, attention, and this combined one). Modelled on a reference portfolio he liked, re-implemented from scratch with his content.
-- **Tokens** in `src/index.css`. Shadcn HSL tokens are set to the dark palette. The hand-written classes use plain CSS variables: `--bg #09090a`, `--text #eeede7`, `--mut #8b8b90`, `--lime #d4ff3a` (retrieval), `--violet #9d8cff` (attention), `--line`/`--line2`. Note `--mut`/`--lime`, not `--muted`/`--accent` (those are shadcn triplets).
-- **Fonts:** Bricolage Grotesque (display/body), Instrument Serif italic (`em` accents), JetBrains Mono (labels), all via @fontsource. Tailwind: `font-display`, `font-serif`, `font-mono`, colours `lime`, `violet`.
-- **Component classes** (plain CSS below the Tailwind layers): `.hero*`, `.marquee`, `.about-text`, `.stats`, `.hscroll`/`.track`/`.card`/`.viz`, `.timeline`/`.tl-*`, `.ask`/`.con`/`.log`, `.bento`/`.tile`/`.chips`, `.contact-title`/`.btn-big`, `.cs-*` (case study), `.free-grid`/`.terms` (paid projects), `.magnetic`, `.spot`.
-- **Motion:** every animation respects `prefers-reduced-motion` (global CSS rule plus `prefersReducedMotion()` checks in JS). Work section pins and scrolls sideways above 980px; below that cards stack.
-- **No invented numbers:** card visuals are illustrations. Labels avoid fake metrics (e.g. "match ✓", not a score).
+- Picked by Bilal from a theme picker built on [awesome-design-md](https://github.com/voltagent/awesome-design-md): **NVIDIA** style for the intro and headings, the **Raycast** command-palette window for search (he especially likes it), and **Framer** font and sizing for project cards. An Apple-style light version was rejected as dull.
+- **Tokens** in `src/index.css`: `--bg #000`, `--text #f4f4f6`, `--mut #9c9c9d`, `--line`/`--line2`, and the brand accent **Electric blue** as six variables changed together: `--g #4f9dff`, `--g2` (hover), `--gdark` (text on white), `--g-rgb` (for `rgb(var(--g-rgb) / a)`), `--g-soft` (light tint), `--on-g` (text on the accent). Never hard-code the accent; `mockups/v8-colors.html` previews any colour live on the real site. Shadcn HSL tokens match. Use `--g`/`--mut`, not `--accent`/`--muted` (shadcn triplets). The variables are still named `--g` from the NVIDIA-green days.
+- **Fonts** (@fontsource): Archivo 400–800 (`--nv`, headings, eyebrows, buttons), Inter (`--rc`, search window, chatbot), Inter Tight (`--fr`, project cards, Compare), JetBrains Mono (code). Tailwind: `font-display`, `font-sans`, `font-tight`, colour `brand`.
+- **Specs** is a product-page bento of spec tiles (Python in a CPU chip, a neural-net drawing for AI & ML, scrolling framework rows, Data & infra, Front end, In the box), built from `skills.json` group labels; unknown groups get a plain tile. Picked from `mockups/v10-specs.html`.
+- **Look:** NVIDIA = black, accent-coloured grid + glow, uppercase eyebrows with an accent bar (`.eb`), square 2px buttons (`.btn g` / `.btn o`), accent corner squares on boxes. Raycast = glassy dark window, coloured rounded-square icons (`.ic`), `kbd` hints. Framer = big tight Inter Tight titles, gradient-top cards (`.pcard`, `.gradient` from `--h`). Experience is a dark bento (current role + promotion track big, earlier jobs as small cards, counts row), picked from 3 options in `mockups/v9-experience-loader.html`.
+- **Motion:** respects `prefers-reduced-motion` (global CSS rule plus `prefersReducedMotion()` in JS). No custom cursor or grain.
+- **Boot loader:** plain HTML/CSS/JS in `index.html` (`#boot`), so it shows before the JS bundle arrives. It fades in only after 350ms, creeps toward 92%, shows rotating "Did you know?" facts after ~1.8s and a slow-connection note after 6s. `main.tsx` calls `window.__bootDone()` once fonts and the hero photo are ready (4s cap). Its accent colour and facts are hard-coded copies: update them if the brand colour or the facts change.
+- **No invented numbers:** card drawings are illustrations; Compare shows "No evaluation published yet" when `proof` is empty.
 
 ## How Bilal likes to work (important)
 
@@ -59,10 +63,13 @@ Bilal Imran's personal portfolio site, live at https://portfoliobilalimran.netli
 4. **LinkedIn:** short posts were drafted openly saying the site was "vibe coded" with Claude Code. Whether he posted it is unknown.
 5. **Retrieve + Attend redesign (v3)**, branch `redesign/v3-retrieve-attend`: dark, lime + violet, hero canvas that retrieves skills then shows self-attention between them, pinned horizontal Work rail, "Ask my portfolio" section, timeline with the TEO promotion, bento Stack, giant Contact. Replaces the playful pop design (removed `Education.tsx`, `TerminalCard.tsx`, `DarkModeToggle.tsx`, `Reveal.tsx`, `NavLink.tsx`, `useTheme.tsx`; dropped DM Sans and Caveat). The polaroid photo is not in this design; he can ask to bring it back.
 6. **TEO promotion:** AI Associate Software Engineer Jun – Aug 2026, promoted to AI Engineer Sep 2026.
+7. **Hybrid redesign (v4)**, branch `redesign/v4-hybrid` (Dec 2026): mockups `mockups/v4-apple.html` (rejected), `v5-themes.html` (picker), `v6-hybrid.html` (approved, with the redesigned Compare). Added search + ⌘K, chatbot, How I build, Compare, Tech specs (replaces Stack), live GitHub, and the blog. Removed HeroCanvas, Ask, About, Skills, ProjectViz, Section, CustomCursor, Chrome (loader/grain/progress).
 
 ## Open items / ideas
 
 - **Third case study:** Doculens or Gate Keeper AI. He hasn't decided.
+- **Blog posts:** the blog is built but empty; Bilal writes the posts (in `/admin` → Blog).
+- **GitHub repo descriptions:** most of his repos have no description, so the live GitHub cards say "No description yet." He can add them on GitHub.
 - **Screenshots and real metrics:** he still needs to supply project screenshots (the `image` field of a project, uploadable in the admin) and real results numbers for the case studies.
 - **Medical RAG details:** Medical RAG's case study says "Personal project" / "Code on GitHub" in the role and timeline boxes, because the real values aren't known. Confirm them with him.
 
@@ -70,7 +77,8 @@ Bilal Imran's personal portfolio site, live at https://portfoliobilalimran.netli
 
 - **Framer Motion drag:** it overrides Tailwind `rotate-*` classes, so set rotation with `style={{ rotate: n }}` on motion elements. Don't use `dragConstraints` with a ref for the hero stickers (they jump on resize). Use `dragSnapToOrigin`.
 - **Body transitions:** never transition `color` on `body`, because inherited text colour can freeze mid-transition.
-- **Tailwind `hidden` clash:** the nav hides with `.is-hidden`, not `.hidden` (Tailwind's `hidden` is `display:none`).
-- **Hash links:** links like `/#projects` from other pages are re-scrolled after `document.fonts.ready` in `Index.tsx`.
+- **Tailwind resets lists:** `list-style` is off by default; prose and other lists that need bullets set it back (see `.prose ul`).
+- **Hash links:** links like `/#work` from other pages are re-scrolled after `document.fonts.ready` in `Index.tsx`. Sections have `scroll-margin-top` for the sticky 64px nav.
+- **`fetchPriority` on `<img>`:** React 18 warns about it; don't use it.
 - **Testing in Claude's browser pane:** the built-in browser pane pauses `requestAnimationFrame` while it's hidden, so animations look frozen during automated checks. Take screenshots or stub `requestAnimationFrame` before assuming something is broken.
 - **Impeccable plugin:** if installed, its detector ignores live in `.impeccable/config.json`, which is not committed. One project-wide ignore covers the intentional `bounce-easing` overshoot.

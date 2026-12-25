@@ -1,37 +1,30 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { openResume } from "@/lib/resume";
-import { EyeIcon } from "./SocialIcons";
+import { openPalette } from "@/lib/palette";
 
 const links = [
-  { id: "about", label: "About" },
   { id: "work", label: "Work" },
+  { id: "how", label: "How I build" },
   { id: "experience", label: "Experience" },
-  { id: "ask", label: "Ask" },
-  { id: "stack", label: "Stack" },
+  { id: "compare", label: "Compare" },
+  { id: "specs", label: "Specs" },
   { id: "contact", label: "Contact" },
 ];
 
 interface NavbarProps {
   /** On the home page links are in-page anchors; elsewhere they go to "/#id". */
   home?: boolean;
-  /** Highlight a section when not on the home page (e.g. "work" on a case study). */
+  /** Highlight a link when not on the home page ("work", "blog", "contact"). */
   active?: string;
 }
 
 export function Navbar({ home = false, active }: NavbarProps) {
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [current, setCurrent] = useState(active ?? "");
 
   useEffect(() => {
-    let last = scrollY;
+    if (!home) return;
     const on = () => {
-      const y = scrollY;
-      setScrolled(y > 40);
-      setHidden(y > last && y > 400);
-      last = y;
-      if (!home) return;
       let cur = "";
       for (const l of links) {
         const s = document.getElementById(l.id);
@@ -47,10 +40,9 @@ export function Navbar({ home = false, active }: NavbarProps) {
   const href = (id: string) => (home ? `#${id}` : `/#${id}`);
 
   return (
-    <header className={`nav${scrolled ? " scrolled" : ""}${hidden ? " is-hidden" : ""}`}>
-      <Link to={home ? "#top" : "/"} className="logo" data-hover onClick={() => home && scrollTo({ top: 0 })}>
-        <span className="logo-mark" />
-        BI
+    <header className="nav">
+      <Link to="/" className="logo" onClick={() => home && scrollTo({ top: 0 })}>
+        <b>BI</b>Bilal Imran
       </Link>
       <nav className="nav-links" aria-label="Sections">
         {links.map((l) => (
@@ -58,16 +50,18 @@ export function Navbar({ home = false, active }: NavbarProps) {
             {l.label}
           </a>
         ))}
+        <Link to="/blog" className={active === "blog" ? "active" : undefined}>
+          Blog
+        </Link>
       </nav>
       <div className="nav-right">
-        <button type="button" className="nav-resume magnetic" onClick={openResume} aria-haspopup="dialog">
-          <EyeIcon />
+        <button type="button" className="kbtn" onClick={openPalette} aria-label="Search the portfolio (Ctrl or Command + K)">
+          <span className="kbtn-label">Search</span>
+          <span className="kbd">⌘K</span>
+        </button>
+        <button type="button" className="btn g sm" onClick={openResume} aria-haspopup="dialog">
           Résumé
         </button>
-        <a href={href("contact")} className="nav-status magnetic">
-          <span className="pulse" />
-          Open to work
-        </a>
       </div>
     </header>
   );

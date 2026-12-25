@@ -1,58 +1,33 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { profile } from "@/data/profile";
 import { openResume } from "@/lib/resume";
-import { EyeIcon, SocialLinks } from "./SocialIcons";
-import { SectionLabel, SplitText } from "./Section";
+import { SocialLinks } from "./SocialIcons";
 
 export function Contact() {
-  const [toast, setToast] = useState<string | null>(null);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setToast("Email copied ✓");
-    } catch {
-      setToast(profile.email);
-    }
-    setTimeout(() => setToast(null), 2200);
-  };
-
   return (
     <section className="contact" id="contact">
-      <SectionLabel index="06">Contact</SectionLabel>
-      <h2 className="contact-title" aria-label="Let's build something smart.">
-        <span className="line">
-          <SplitText text="Let's build" onView />
-        </span>
-        <span className="line">
-          <SplitText text="something" onView />{" "}
-          <em className="hero-serif" data-reveal-serif>
-            smart.
-          </em>
-        </span>
-      </h2>
-      <div className="contact-actions" data-reveal>
-        <a className="btn-big magnetic" href={`mailto:${profile.email}`} data-cursor="Write">
-          <span className="btn-big-fill" />
-          <span className="btn-big-text">{profile.email}</span>
-        </a>
-        <button className="btn-ghost mono magnetic" type="button" onClick={copy}>
-          Copy email
-        </button>
-        <button type="button" className="btn-ghost btn-resume mono magnetic" onClick={openResume} aria-haspopup="dialog">
-          <EyeIcon /> Résumé
-        </button>
-        <SocialLinks className="socials socials-contact" size={20} />
-      </div>
-      <p className="paid" data-reveal>
-        Got a paid project?{" "}
-        <Link className="link" to="/paid-projects">
-          Here's how I work →
+      <div className="gridbg" aria-hidden />
+      <div className="contact-glow" aria-hidden />
+      <div className="in">
+        <div className="eb c">Contact</div>
+        <h2>
+          Let's build
+          <br />
+          something that <span>ships.</span>
+        </h2>
+        <p className="lede c">Open to AI engineering roles and freelance work.</p>
+        <div className="ctas">
+          <a className="btn g" href={`mailto:${profile.email}`}>
+            {profile.email}
+          </a>
+          <button type="button" className="btn o" onClick={openResume} aria-haspopup="dialog">
+            View résumé
+          </button>
+        </div>
+        <SocialLinks />
+        <Link className="free" to="/paid-projects">
+          Have a paid project? See how freelance work goes ›
         </Link>
-      </p>
-      <div className={`copy-toast mono${toast ? " show" : ""}`} role="status">
-        {toast}
       </div>
     </section>
   );

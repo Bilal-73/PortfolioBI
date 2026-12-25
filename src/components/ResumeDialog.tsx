@@ -81,16 +81,16 @@ export function ResumeDialog() {
       <div className="resume-top">
         <div className="resume-title">
           <h2>
-            Résumé <em>· {profile.name}</em>
+            Résumé <span>· {profile.name}</span>
           </h2>
-          <p className="mono">PDF{pageCount ? ` · ${pageCount} page${pageCount > 1 ? "s" : ""}` : ""} · scroll to read</p>
+          <p>PDF{pageCount ? ` · ${pageCount} page${pageCount > 1 ? "s" : ""}` : ""} · scroll to read</p>
         </div>
         <div className="resume-actions">
-          <a className="resume-btn resume-download mono" {...resumeLink}>
+          <a className="btn g sm resume-download" {...resumeLink}>
             <DownloadIcon />
             Download PDF
           </a>
-          <a className="resume-btn resume-tab mono" href={resumeLink.href} target="_blank" rel="noopener noreferrer">
+          <a className="btn o sm resume-tab" href={resumeLink.href} target="_blank" rel="noopener noreferrer">
             New tab ↗
           </a>
           <button type="button" className="resume-x" aria-label="Close résumé" onClick={close}>
@@ -101,17 +101,17 @@ export function ResumeDialog() {
         </div>
       </div>
       <div className="resume-body">
-        {status === "loading" && <p className="resume-note mono">Loading résumé…</p>}
+        {status === "loading" && <p className="resume-note">Loading résumé…</p>}
         {status === "error" && (
           <p className="resume-note">
             Couldn't show the preview here.{" "}
-            <a className="link" href={resumeLink.href} target="_blank" rel="noopener noreferrer">
+            <a href={resumeLink.href} target="_blank" rel="noopener noreferrer">
               Open the PDF ↗
             </a>
           </p>
         )}
         <div className="resume-pages" ref={pagesBox} />
-        {status === "ready" && <p className="resume-note mono">End of résumé</p>}
+        {status === "ready" && <p className="resume-note">End of résumé</p>}
       </div>
     </dialog>
   );

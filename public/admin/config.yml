@@ -80,7 +80,7 @@ collections:
                 widget: select
                 options: ["RAG", "Computer vision", "NLP", "Agents", "Other"]
               - name: oneLiner
-                label: One-liner (back of the card)
+                label: One-liner (on the card)
                 widget: text
                 hint: "Put the part to highlight in [square brackets]."
               - { name: description, label: Description, widget: text }
@@ -99,6 +99,10 @@ collections:
                 fields:
                   - { name: label, label: Button text, widget: string }
                   - { name: url, label: URL, widget: string }
+              - { name: input, label: "What goes in (Compare)", widget: string, hint: "A few words, e.g. 'A question about ten diabetes papers'." }
+              - { name: output, label: "What comes out (Compare)", widget: string }
+              - { name: keyIdea, label: "Key idea (Compare)", widget: string, hint: "The one idea that makes it work." }
+              - { name: proof, label: "Proof (Compare)", widget: string, required: false, hint: "An award or evaluation, only if real. Leave empty otherwise." }
               - { name: featured, label: Featured, widget: boolean, required: false, default: false }
               - name: caseStudy
                 label: Has a case study page
@@ -117,12 +121,13 @@ collections:
                 value_type: int
                 min: 0
                 max: 360
-                hint: "72 = lime, 150 = green, 190 = cyan, 265 = violet, 320 = pink, 20 = orange."
+                hint: "Colours the card gradient and the search icon. 85 = green, 150 = teal, 210 = blue, 265 = violet, 340 = red, 30 = orange."
               - name: vizLabel
-                label: Caption under the visual
+                label: Caption under the visual (not shown in the current design)
+                required: false
                 widget: string
                 hint: "Put the part to highlight in [square brackets]. Don't invent numbers."
-              - { name: note, label: Footer note, widget: string }
+              - { name: note, label: Footer note (not shown in the current design), widget: string, required: false }
 
   # ---------------------------------------------------------------- Case studies
   - name: case_studies
@@ -299,3 +304,44 @@ collections:
                 widget: list
                 collapsed: false
                 field: { name: skill, label: Skill, widget: string }
+
+  # ---------------------------------------------------------------- Blog
+  - name: blog
+    label: Blog
+    label_singular: Post
+    folder: src/content/blog
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    summary: "{{title}} · {{date}}"
+    sortable_fields: [date, title]
+    editor: { preview: false }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: date
+        label: Date
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: YYYY-MM-DD
+        time_format: false
+      - name: summary
+        label: Summary
+        widget: text
+        hint: "One or two sentences, shown on the blog list."
+      - name: tags
+        label: Tags
+        label_singular: tag
+        widget: list
+        required: false
+        field: { name: tag, label: Tag, widget: string }
+      - { name: cover, label: Cover image, widget: image, required: false }
+      - name: draft
+        label: Draft (hidden from the site)
+        widget: boolean
+        required: false
+        default: false
+      - name: body
+        label: Post
+        widget: markdown
+        hint: "Write in Markdown. Headings, lists, links, code blocks and images all work."
